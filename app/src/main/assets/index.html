@@ -1,0 +1,58 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Расписание 8Д</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:linear-gradient(160deg,#172238,#08090d 55%);color:#f5f5f7;font:16px system-ui}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}h1{font-size:23px;margin:0}.chip{border:1px solid #7ab8ff66;background:#7ab8ff22;color:#9acbff;border-radius:20px;padding:8px 13px}
+.hero{background:linear-gradient(125deg,#1d3f73,#101622);border:1px solid #7ab8ff44;border-radius:22px;padding:19px;margin-bottom:18px}
+.kicker{font-size:11px;color:#8dc4ff;font-weight:800;letter-spacing:1px}.subject{font-size:30px;font-weight:750;margin:12px 0 5px}.muted{color:#a1a1aa;font-size:13px}.clock{font-size:34px;font-weight:750;margin-top:12px;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:8px;margin:15px 0}nav button,.day{flex:1;background:#20232d;color:#b8c0ce;border:0;border-radius:12px;padding:11px;font-weight:650}button.active{background:#315c91;color:white}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.days button{padding:9px 2px;font-size:12px}.card{background:#171a22;border-radius:14px;padding:12px;margin:7px 0;display:flex;gap:12px;align-items:center;border-left:3px solid #7ab8ff}.num{color:#7ab8ff;font-weight:800;min-width:20px}.name{font-weight:650}.time{margin-left:auto;color:#a1a1aa;font-size:12px;white-space:nowrap}.hint{margin-top:16px;color:#777f8f;font-size:12px}
+</style></head><body>
+<header><h1>Расписание · 8Д</h1><button class="chip" id="group">Подгруппа 2</button></header>
+<section class="hero"><div class="kicker" id="state">ВТОРАЯ СМЕНА</div><div class="subject" id="next">Загрузка…</div><div class="muted" id="nexttime">13:30–14:10</div><div class="clock" id="clock">--:--:--</div><div class="muted" id="countlabel">До начала ближайшего урока</div></section>
+<nav><button id="today" class="active">Ближайшие</button><button id="all">По дням</button></nav>
+<div class="days" id="days" hidden></div><div id="list"></div>
+<div class="hint">Время и предметы перенесены с фотографии расписания от 26.10.2026.</div>
+<script>
+const times=[['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15'],['18:20','18:55']];
+const names=['Пн','Вт','Ср','Чт','Пт'];
+const week=[
+['Русский язык','Математика','Химия','Труд','Литература','ОБЗР'],
+['Математика','История','Физкультура','ПрРус','Английский язык','Русский язык','География'],
+['Английский язык','Математика','ИКТ','История','Биология','Физика','Физкультура'],
+['Математика','Литература','Математика','Русский язык','География','Музыка'],
+['Математика','Английский язык','Физика','Физкультура','Биология','Химия','История']];
+let group=2, mode='today', selected=(new Date().getDay()+6)%7; if(selected>4)selected=0;
+const $=id=>document.getElementById(id);
+function dateFor(dayIndex){let d=new Date();let diff=dayIndex-((d.getDay()+6)%7);d.setDate(d.getDate()+diff);return d}
+function render(){
+ const d=new Date(), wd=(d.getDay()+6)%7;
+ $('group').textContent='Подгруппа '+group;
+ if(mode==='today'){
+  const todayRows=wd<5?week[wd]:[];
+  let idx=todayRows.findIndex((_,i)=>{let [h,m]=times[i][0].split(':').map(Number);return d.getHours()*60+d.getMinutes()<h*60+m});
+  if(idx<0)idx=0;
+  $('next').textContent=todayRows[idx]||'Уроков сегодня нет';
+  $('nexttime').textContent=todayRows[idx]?times[idx].join('–'):'Следующий учебный день';
+  $('state').textContent=todayRows[idx]?(d.getHours()*60+d.getMinutes()>=times[idx][0].split(':').map(Number).reduce((a,b)=>a*60+b)?'БЛИЖАЙШИЙ УРОК':'ВТОРАЯ СМЕНА'):'8Д · ВТОРАЯ СМЕНА';
+  const start=todayRows[idx]?new Date(d.getFullYear(),d.getMonth(),d.getDate(),...times[idx][0].split(':').map(Number)):null;
+  const delta=start?Math.max(0,start-d):0; $('clock').textContent=start?fmt(delta):'';
+  $('countlabel').textContent='До начала ближайшего урока';
+  $('list').innerHTML=todayRows.slice(idx).map((n,i)=>row(idx+i,n)).join('')||'<p class="muted">Сегодня занятий нет. Выбери «По дням».</p>';
+  $('days').hidden=true;
+ }else{
+  $('next').textContent=names[selected]+' · '+dateFor(selected).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  $('nexttime').textContent='Расписание на день';$('clock').textContent='8Д';
+  $('countlabel').textContent='Вторая смена · 7 уроков максимум';
+  $('days').hidden=false;
+  $('days').innerHTML=names.map((n,i)=>'<button class="'+(i===selected?'active':'')+'" data-day="'+i+'">'+n+'</button>').join('');
+  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selected=+b.dataset.day;render()});
+  $('list').innerHTML=week[selected].map((n,i)=>row(i,n)).join('');
+ }
+}
+function row(i,n){return '<div class="card"><span class="num">'+(i+1)+'</span><span class="name">'+n+'</span><span class="time">'+times[i].join('–')+'</span></div>'}
+function fmt(ms){let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
+$('group').onclick=()=>{group=group===1?2:1;render()};
+$('today').onclick=()=>{mode='today';$('today').classList.add('active');$('all').classList.remove('active');render()};
+$('all').onclick=()=>{mode='all';$('all').classList.add('active');$('today').classList.remove('active');render()};
+render();setInterval(render,1000);
+</script></body></html>
