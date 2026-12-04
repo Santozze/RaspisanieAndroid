@@ -29,14 +29,17 @@ function render(){
  $('group').textContent='Подгруппа '+group;
  if(mode==='today'){
   const todayRows=wd<5?week[wd]:[];
-  let idx=todayRows.findIndex((_,i)=>{let [h,m]=times[i][0].split(':').map(Number);return d.getHours()*60+d.getMinutes()<h*60+m});
-  if(idx<0)idx=0;
-  $('next').textContent=todayRows[idx]||'Уроков сегодня нет';
-  $('nexttime').textContent=todayRows[idx]?times[idx].join('–'):'Следующий учебный день';
-  $('state').textContent=todayRows[idx]?(d.getHours()*60+d.getMinutes()>=times[idx][0].split(':').map(Number).reduce((a,b)=>a*60+b)?'БЛИЖАЙШИЙ УРОК':'ВТОРАЯ СМЕНА'):'8Д · ВТОРАЯ СМЕНА';
-  const start=todayRows[idx]?new Date(d.getFullYear(),d.getMonth(),d.getDate(),...times[idx][0].split(':').map(Number)):null;
-  const delta=start?Math.max(0,start-d):0; $('clock').textContent=start?fmt(delta):'';
-  $('countlabel').textContent='До начала ближайшего урока';
+  let idx=todayRows.findIndex((_,i)=>{let [h,m]=times[i][1].split(':').map(Number);return d.getHours()*60+d.getMinutes()<h*60+m});
+  const lesson=todayRows[idx];
+  $('next').textContent=lesson||'Уроков сегодня нет';
+  $('nexttime').textContent=lesson?times[idx].join('–'):'На сегодня занятия закончились';
+  const start=lesson?new Date(d.getFullYear(),d.getMonth(),d.getDate(),...times[idx][0].split(':').map(Number)):null;
+  const end=lesson?new Date(d.getFullYear(),d.getMonth(),d.getDate(),...times[idx][1].split(':').map(Number)):null;
+  const active=!!lesson && d>=start && d<end;
+  $('state').textContent=active?'СЕЙЧАС ИДЁТ УРОК':lesson?'ВТОРАЯ СМЕНА':'8Д · ВТОРАЯ СМЕНА';
+  const target=active?end:start;
+  const delta=target?Math.max(0,target-d):0; $('clock').textContent=target?fmt(delta):'';
+  $('countlabel').textContent=active?'До конца урока':lesson?'До начала ближайшего урока':'До следующего учебного дня';
   $('list').innerHTML=todayRows.slice(idx).map((n,i)=>row(idx+i,n)).join('')||'<p class="muted">Сегодня занятий нет. Выбери «По дням».</p>';
   $('days').hidden=true;
  }else{
