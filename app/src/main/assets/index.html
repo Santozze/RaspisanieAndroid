@@ -30,6 +30,7 @@ function render(){
  if(mode==='today'){
   const todayRows=wd<5?week[wd]:[];
   let idx=todayRows.findIndex((_,i)=>{let [h,m]=times[i][1].split(':').map(Number);return d.getHours()*60+d.getMinutes()<h*60+m});
+  if(idx<0)idx=todayRows.length;
   const lesson=todayRows[idx];
   $('next').textContent=lesson||'Уроков сегодня нет';
   $('nexttime').textContent=lesson?times[idx].join('–'):'На сегодня занятия закончились';
