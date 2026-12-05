@@ -108,7 +108,7 @@ function applySettings(){document.body.dataset.theme=settings.theme;document.que
 function showTime(value){if(settings.clock24)return value;let [h,m]=value.split(':').map(Number),suffix=h>=12?'PM':'AM';return (h%12||12)+':'+String(m).padStart(2,'0')+' '+suffix}
 function dateFor(i){let d=new Date();d.setDate(d.getDate()+i-((d.getDay()+6)%7));return d}
 function fmtDate(d){return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
-function timer(ms){let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function timer(ms){let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}\nfunction slotMinutes(slot){const [sh,sm]=slot[0].split(':').map(Number),[eh,em]=slot[1].split(':').map(Number);return eh*60+em-(sh*60+sm)}
 function getLesson(day,index){const item=week[day]?.[index];if(!item)return null;return item.variants?item.variants[settings.group-1]:item}
 function row(day,index){const lesson=getLesson(day,index),slot=timeSlots[day][index];return '<article class="lesson"><div><div class="lesson-time">'+showTime(slot[0])+'</div><div class="lesson-end">'+showTime(slot[1])+'</div></div><div><div class="lesson-name">'+lesson.name+'</div><div class="lesson-sub">'+(index+1)+'-й урок'+(week[day][index].variants?' · '+settings.group+' группа':'')+'</div></div>'+(lesson.room?'<div class="lesson-room">каб. '+lesson.room+'</div>':'')+'</article>'}
 function renderDayButtons(){$('dayList').innerHTML=dayNames.map((n,i)=>'<button class="day-button '+(selectedDay===i?'active':'')+'" data-day="'+i+'">'+n+'<small>'+dateFor(i).getDate()+'</small></button>').join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=Number(b.dataset.day);renderSchedule()})}
@@ -119,10 +119,10 @@ function renderSchedule(){
  $('heroBadge').textContent=active?'СЕЙЧАС':nextLesson?'ДАЛЕЕ':'ГОТОВО';$('heroCount').textContent=nextLesson?(index+1)+'-й урок из '+lessons.length:'На сегодня всё';
  $('heroSubject').textContent=isToday?(nextLesson?.name||'Уроков больше нет'):(dayNames[day]+' · '+fmtDate(dateFor(day)));
  $('heroRoom').textContent=isToday?(nextLesson?(nextLesson.room?'каб. '+nextLesson.room:'Кабинет не указан'):'Можно отдыхать'):'Расписание на день';
- $('heroMeta').textContent=isToday?(nextLesson?fullDays[day]+', '+fmtDate(now)+' · '+showTime(slot[0])+'–'+showTime(slot[1])+' · уроки по 40 мин':'Занятия на сегодня закончились'):fullDays[day]+', '+fmtDate(dateFor(day))+' · '+lessons.length+' уроков';
+ $('heroMeta').textContent=isToday?(nextLesson?fullDays[day]+', '+fmtDate(now)+' · '+showTime(slot[0])+'–'+showTime(slot[1])+' · '+slotMinutes(slot)+' мин':'Занятия на сегодня закончились'):fullDays[day]+', '+fmtDate(dateFor(day))+' · '+lessons.length+' уроков';
  $('countLabel').textContent=active?'До конца урока':'До начала урока';$('countdown').textContent=settings.countdown&&target?timer(Math.max(0,target-now)):'';
  $('homeTime').textContent=active?'До '+showTime(slot[1]):nextLesson?'Домой в '+showTime(slots[slots.length-1][1]):'Хорошего дня';
- $('dayTools').hidden=isToday;$('sectionTitle').innerHTML=fullDays[day]+', '+fmtDate(dateFor(day))+' <span class="duration">40 мин</span>';
+ $('dayTools').hidden=isToday;$('sectionTitle').innerHTML=fullDays[day]+', '+fmtDate(dateFor(day))+' <span class="duration">'+(isToday&&slot?slotMinutes(slot)+' мин':'по звонкам')+'</span>';
  if(!isToday)renderDayButtons();const visible=isToday?lessons.slice(index):lessons;
  $('lessonList').innerHTML=visible.map((_,k)=>row(day,isToday?index+k:k)).join('')||'<div class="empty">'+(isToday?'На сегодня занятий больше нет.':'На этот день уроки пока не добавлены.')+'</div>';
  if(nextLesson){$('previewSubject').textContent=nextLesson.name;$('previewTime').textContent=dayNames[day]+', '+showTime(slot[0])+'–'+showTime(slot[1])}
