@@ -114,7 +114,6 @@ class ScheduleWidget : AppWidgetProvider() {
                 }
                 listOf(R.id.widget_next1_room, R.id.widget_next2_room, R.id.widget_next3_room).forEach {
                     views.setTextColor(it, accent)
-                    views.setInt(it, "setBackgroundColor", accentSoft)
                 }
 
                 val launch = Intent(context, MainActivity::class.java)
