@@ -2,7 +2,7 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:padding="14dp" android:background="#171A22">
     <TextView android:id="@+id/widget_title" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:text="8Д · Вторая смена"
+        android:layout_height="wrap_content" android:text="Звонок 8Д · Вторая смена"
         android:textColor="#7AB8FF" android:textStyle="bold" android:textSize="13sp"/>
     <TextView android:id="@+id/widget_subject" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="8dp"
