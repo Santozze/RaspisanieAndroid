@@ -1,62 +1,100 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Расписание</title>
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light"><title>Расписание</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:20px;background:linear-gradient(160deg,#172238,#08090d 55%);color:#f5f5f7;font:16px system-ui}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}h1{font-size:23px;margin:0}.chip{border:1px solid #7ab8ff66;background:#7ab8ff22;color:#9acbff;border-radius:20px;padding:8px 13px}
-.hero{background:linear-gradient(125deg,#1d3f73,#101622);border:1px solid #7ab8ff44;border-radius:22px;padding:19px;margin-bottom:18px}
-.kicker{font-size:11px;color:#8dc4ff;font-weight:800;letter-spacing:1px}.subject{font-size:30px;font-weight:750;margin:12px 0 5px}.muted{color:#a1a1aa;font-size:13px}.clock{font-size:34px;font-weight:750;margin-top:12px;font-variant-numeric:tabular-nums}
-nav{display:flex;gap:8px;margin:15px 0}nav button,.day{flex:1;background:#20232d;color:#b8c0ce;border:0;border-radius:12px;padding:11px;font-weight:650}button.active{background:#315c91;color:white}
-.days{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.days button{padding:9px 2px;font-size:12px}.card{background:#171a22;border-radius:14px;padding:12px;margin:7px 0;display:flex;gap:12px;align-items:center;border-left:3px solid #7ab8ff}.num{color:#7ab8ff;font-weight:800;min-width:20px}.name{font-weight:650}.time{margin-left:auto;color:#a1a1aa;font-size:12px;white-space:nowrap}.hint{margin-top:16px;color:#777f8f;font-size:12px}
-</style></head><body>
-<header><h1>Расписание</h1><button class="chip" id="group">Подгруппа 2</button></header>
-<section class="hero"><div class="kicker" id="state">ВТОРАЯ СМЕНА</div><div class="subject" id="next">Загрузка…</div><div class="muted" id="nexttime">13:30–14:10</div><div class="clock" id="clock">--:--:--</div><div class="muted" id="countlabel">До начала ближайшего урока</div></section>
-<nav><button id="today" class="active">Ближайшие</button><button id="all">По дням</button></nav>
-<div class="days" id="days" hidden></div><div id="list"></div>
-<div class="hint">Демонстрационное расписание можно заменить под свой класс — инструкция находится в репозитории.</div>
+:root{--bg:#08090d;--surface:#17191f;--surface2:#20242d;--surface3:#2b3340;--text:#f5f5f7;--muted:#a1a1aa;--accent:#8abfff;--soft:#243344;--line:#33465e;--shadow:0 12px 32px #0005}
+body[data-theme=pink]{--bg:#171218;--surface:#27212b;--surface2:#342a36;--surface3:#473646;--text:#fff7fb;--muted:#cbbcc6;--accent:#ffb1cc;--soft:#573847;--line:#694b5d}
+body[data-theme=light]{--bg:#f6f1f5;--surface:#fff;--surface2:#f0e8ef;--surface3:#e7dce5;--text:#241a23;--muted:#766a75;--accent:#8b4262;--soft:#f5dce7;--line:#e7cbd8;--shadow:0 10px 24px #53334818}
+body[data-theme=ocean]{--bg:#09131d;--surface:#142330;--surface2:#1d3040;--surface3:#294354;--text:#eff8ff;--muted:#9eb7c8;--accent:#80d8e8;--soft:#1d3d4d;--line:#34576b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transition:background .2s}
+button{font:inherit;color:inherit;cursor:pointer}.app{width:min(100%,760px);margin:auto;padding:16px 16px 36px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 18px}.brand{font-size:25px;font-weight:850;letter-spacing:-.8px}
+.pill{border:1px solid var(--line);background:var(--soft);color:var(--accent);border-radius:999px;padding:9px 14px;font-weight:750;font-size:13px}
+.hero{padding:24px 22px 22px;border-radius:30px;background:linear-gradient(145deg,var(--surface2),var(--surface));border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:18px}
+.hero-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.badge{background:var(--bg);color:var(--accent);font-size:12px;font-weight:900;letter-spacing:1.2px;border-radius:14px;padding:8px 12px}.muted{color:var(--muted)}
+.hero h2{font-size:clamp(28px,7vw,42px);line-height:1.05;letter-spacing:-1.3px;margin:24px 0 8px;font-weight:850;overflow-wrap:anywhere}
+.room{color:var(--accent);font-size:17px;font-weight:850;margin:0 0 12px}.hero-meta{color:var(--muted);font-size:14px;font-weight:600}
+.countdown-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:22px}.countdown-label{font-size:13px;color:var(--muted);font-weight:650}.countdown{font-size:clamp(30px,8vw,48px);font-weight:900;letter-spacing:-1.5px;line-height:1.1;font-variant-numeric:tabular-nums}.home-time{color:var(--accent);background:var(--soft);padding:7px 10px;border-radius:12px;font-size:12px;font-weight:850;white-space:nowrap;margin-bottom:3px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:var(--surface);border-radius:19px;margin:18px 0}.tabs button{border:0;border-radius:14px;padding:12px 4px;background:transparent;color:var(--muted);font-weight:800;font-size:14px}.tabs button.active{background:var(--surface3);color:var(--text)}
+.day-tools{display:flex;gap:8px;margin:14px 0 20px}.arrow{width:42px;flex:0 0 42px;border:0;border-radius:15px;background:var(--surface);color:var(--accent);font-size:22px;font-weight:800}.day-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;flex:1}
+.day-button{border:0;border-radius:15px;background:var(--surface);color:var(--muted);padding:10px 3px;font-weight:800}.day-button small{display:block;font-size:12px;margin-top:2px}.day-button.active{background:var(--soft);color:var(--accent);outline:1px solid var(--line)}
+.section-title{display:flex;align-items:center;gap:9px;color:var(--accent);font-weight:900;font-size:18px;margin:0 4px 12px}.duration{font-size:11px;color:var(--text);background:var(--surface2);padding:4px 8px;border-radius:9px}
+.lesson-list{display:grid;gap:8px}.lesson{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid #ffffff08;border-left:5px solid #78aaff;border-radius:21px;padding:13px 13px 13px 15px;min-height:76px}
+.lesson:nth-child(5n+1){border-left-color:#c7a6d7}.lesson:nth-child(5n+2){border-left-color:#ffb86b}.lesson:nth-child(5n+3){border-left-color:#78d5ed}.lesson:nth-child(5n+4){border-left-color:#75a9ff}.lesson-time{font-size:15px;font-weight:900;white-space:nowrap}.lesson-end{font-size:12px;color:var(--muted);margin-top:3px}.lesson-name{font-size:16px;font-weight:850;line-height:1.15;overflow-wrap:anywhere}.lesson-sub{font-size:12px;color:var(--muted);margin-top:5px}.lesson-room{font-size:12px;color:var(--accent);background:var(--soft);padding:7px 9px;border-radius:12px;font-weight:850;white-space:nowrap}
+.empty{border:1px dashed var(--line);border-radius:18px;padding:22px;color:var(--muted);text-align:center;background:var(--surface)}.note{margin:18px 4px 0;color:var(--muted);font-size:12px;line-height:1.5}
+.settings-page{display:none}.settings-intro{font-size:14px;color:var(--muted);margin:0 4px 16px}.settings-card{background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:22px;padding:17px;margin:12px 0}.settings-title{font-size:17px;font-weight:900;margin:0 0 5px}.settings-caption{font-size:12px;color:var(--muted);margin:0 0 14px}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.theme-option{display:flex;align-items:center;gap:10px;text-align:left;background:var(--surface2);border:1px solid transparent;border-radius:16px;padding:11px;min-width:0}.theme-option.selected{border-color:var(--accent);background:var(--soft)}
+.theme-preview{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#101116;border:1px solid #53677d;position:relative}.theme-preview:before{content:"";position:absolute;left:5px;right:5px;top:7px;height:7px;border-radius:5px;background:#78b8ff}.theme-preview:after{content:"";position:absolute;left:5px;right:9px;bottom:7px;height:14px;border-radius:5px;background:#282c36;box-shadow:0 -8px 0 -3px #282c36}
+.theme-preview.pink{background:#211821;border-color:#80536a}.theme-preview.pink:before{background:#ffb1cc}.theme-preview.pink:after{background:#473343;box-shadow:0 -8px 0 -3px #473343}.theme-preview.light{background:#f8f3f6;border-color:#c8a9b9}.theme-preview.light:before{background:#9e5274}.theme-preview.light:after{background:#eadce5;box-shadow:0 -8px 0 -3px #eadce5}.theme-preview.ocean{background:#0d1b25;border-color:#426a7c}.theme-preview.ocean:before{background:#80d8e8}.theme-preview.ocean:after{background:#203847;box-shadow:0 -8px 0 -3px #203847}
+.theme-name{font-size:13px;font-weight:850}.theme-check{margin-left:auto;color:var(--accent);font-weight:900}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid #ffffff10}.setting-row:first-of-type{border-top:0}.setting-copy{min-width:0}.setting-label{font-weight:800;font-size:14px}.setting-help{font-size:12px;color:var(--muted);margin-top:3px}
+.segment{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:13px}.segment button{border:0;border-radius:10px;background:transparent;color:var(--muted);padding:8px 10px;font-size:12px;font-weight:850}.segment button.selected{background:var(--soft);color:var(--accent)}
+.switch{width:48px;height:28px;border:0;border-radius:99px;background:var(--surface3);padding:3px;flex:0 0 48px;text-align:left}.switch:after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:white;transition:transform .18s}.switch[aria-checked=true]{background:var(--accent)}.switch[aria-checked=true]:after{transform:translateX(20px)}
+.widget-preview{display:grid;grid-template-columns:1.1fr 1fr;gap:9px;background:#101014;border-radius:19px;padding:11px;margin-top:12px;color:white}.widget-main{background:#39333d;border-radius:15px;padding:13px 11px;min-width:0}.widget-pill{display:inline-block;background:#633b4c;color:#ffc1d6;border-radius:8px;padding:3px 7px;font-size:9px;font-weight:900}.widget-subject{font-size:14px;font-weight:900;margin:9px 0 5px}.widget-time{font-size:11px;color:#cfc5ce}.widget-later{min-width:0}.widget-later-title{font-size:10px;color:#d4aabc;font-weight:900;margin:3px 0 7px;letter-spacing:1px}.widget-later-row{background:#24212a;border-radius:12px;padding:9px 8px;margin-bottom:6px;display:flex;gap:7px;font-size:10px;align-items:center}.widget-later-row strong{color:#ffb1cc;white-space:nowrap}.widget-later-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}
+.primary-button{border:0;border-radius:15px;background:var(--accent);color:var(--bg);padding:12px 16px;font-size:14px;font-weight:900;width:100%;margin-top:10px}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--surface3);color:var(--text);border:1px solid var(--line);padding:10px 15px;border-radius:14px;font-size:13px;font-weight:750;transition:.2s;z-index:5;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:390px){.app{padding-left:12px;padding-right:12px}.hero{padding:21px 17px}.lesson{grid-template-columns:74px minmax(0,1fr) auto;gap:7px;padding:12px 9px 12px 11px}.lesson-name{font-size:14px}.lesson-room{font-size:10px;padding:6px 7px}.day-tools{gap:5px}.arrow{width:34px;flex-basis:34px}.theme-grid{grid-template-columns:1fr}}
+</style></head>
+<body data-theme="ios"><div class="app">
+<header><div class="brand">Расписание</div><button class="pill" id="groupButton">Подгруппа 2</button></header>
+<section class="hero"><div class="hero-top"><span class="badge" id="heroBadge">ДАЛЕЕ</span><span class="lesson-count muted" id="heroCount">1-й урок из 6</span></div><h2 id="heroSubject">Загрузка…</h2><div class="room" id="heroRoom">каб. 212</div><div class="hero-meta" id="heroMeta">Пн · 13:30–14:10 · уроки по 40 мин</div><div class="countdown-row"><div><div class="countdown-label" id="countLabel">До начала урока</div><div class="countdown" id="countdown">--:--:--</div></div><div class="home-time" id="homeTime">Расписание</div></div></section>
+<nav class="tabs"><button id="tabToday" class="active">Ближайшие</button><button id="tabDays">По дням</button><button id="tabSettings">Настройки</button></nav>
+<main id="schedulePage"><div class="day-tools" id="dayTools" hidden><button class="arrow" id="prevDay">‹</button><div class="day-list" id="dayList"></div><button class="arrow" id="nextDay">›</button></div><div class="section-title" id="sectionTitle">понедельник, 7 декабря <span class="duration">40 мин</span></div><div class="lesson-list" id="lessonList"></div><div class="note">Расписание демонстрационное. Замени предметы, время и кабинеты под свой класс — инструкция находится в репозитории.</div></main>
+<main class="settings-page" id="settingsPage">
+<p class="settings-intro">Настрой приложение под себя. Выбранные параметры сохраняются на устройстве.</p>
+<section class="settings-card"><h3 class="settings-title">Оформление</h3><p class="settings-caption">Выбери цветовую тему приложения</p><div class="theme-grid">
+<button class="theme-option selected" data-theme-choice="ios"><span class="theme-preview"></span><span class="theme-name">iOS Midnight</span><span class="theme-check">✓</span></button>
+<button class="theme-option" data-theme-choice="pink"><span class="theme-preview pink"></span><span class="theme-name">MD3 Pink</span><span class="theme-check"></span></button>
+<button class="theme-option" data-theme-choice="light"><span class="theme-preview light"></span><span class="theme-name">Светлая</span><span class="theme-check"></span></button>
+<button class="theme-option" data-theme-choice="ocean"><span class="theme-preview ocean"></span><span class="theme-name">Ocean</span><span class="theme-check"></span></button>
+</div></section>
+<section class="settings-card"><h3 class="settings-title">Расписание</h3><p class="settings-caption">Небольшие настройки отображения</p>
+<div class="setting-row"><div class="setting-copy"><div class="setting-label">Подгруппа</div><div class="setting-help">Для отображения в шапке и виджете</div></div><div class="segment"><button data-group="1">1</button><button data-group="2" class="selected">2</button></div></div>
+<div class="setting-row"><div class="setting-copy"><div class="setting-label">24-часовой формат</div><div class="setting-help">Показывать время в формате 13:30</div></div><button class="switch" id="timeSwitch" role="switch" aria-checked="true"></button></div>
+<div class="setting-row"><div class="setting-copy"><div class="setting-label">Обратный отсчёт</div><div class="setting-help">Показывать время до урока</div></div><button class="switch" id="countSwitch" role="switch" aria-checked="true"></button></div></section>
+<section class="settings-card"><h3 class="settings-title">Виджет Android</h3><p class="settings-caption">Предпросмотр компактного виджета. Цвет акцента меняется вместе с темой.</p>
+<div class="widget-preview"><div class="widget-main"><span class="widget-pill">ДАЛЕЕ · 1 УРОК</span><div class="widget-subject" id="previewSubject">Математика</div><div class="widget-time" id="previewTime">Ср, 13:30–14:10</div></div><div class="widget-later"><div class="widget-later-title">ПОТОМ</div><div class="widget-later-row"><strong>14:20</strong><span>История</span></div><div class="widget-later-row"><strong>15:10</strong><span>Физика</span></div><div class="widget-later-row"><strong>16:05</strong><span>Английский</span></div></div></div><button class="primary-button" id="refreshWidget">Обновить виджет</button></section>
+<section class="settings-card"><h3 class="settings-title">О приложении</h3><div class="setting-row"><div class="setting-copy"><div class="setting-label">Расписание</div><div class="setting-help">Открытый проект · версия 1.1</div></div></div><div class="setting-row"><div class="setting-copy"><div class="setting-label">Исходный код</div><div class="setting-help">Можно изменить под свой класс</div></div><button class="pill" id="repoButton">GitHub ↗</button></div></section>
+</main></div><div class="toast" id="toast"></div>
 <script>
 const times=[['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15'],['18:20','18:55']];
-const names=['Пн','Вт','Ср','Чт','Пт'];
-const week=[
-['Русский язык','Математика','Химия','Труд','Литература','ОБЗР'],
-['Математика','История','Физкультура','ПрРус','Английский язык','Русский язык','География'],
-['Английский язык','Математика','ИКТ','История','Биология','Физика','Физкультура'],
-['Математика','Литература','Математика','Русский язык','География','Музыка'],
-['Математика','Английский язык','Физика','Физкультура','Биология','Химия','История']];
-let group=2, mode='today', selected=(new Date().getDay()+6)%7; if(selected>4)selected=0;
-const $=id=>document.getElementById(id);
-function dateFor(dayIndex){let d=new Date();let diff=dayIndex-((d.getDay()+6)%7);d.setDate(d.getDate()+diff);return d}
-function render(){
- const d=new Date(), wd=(d.getDay()+6)%7;
- $('group').textContent='Подгруппа '+group;
- if(mode==='today'){
-  const todayRows=wd<5?week[wd]:[];
-  let idx=todayRows.findIndex((_,i)=>{let [h,m]=times[i][1].split(':').map(Number);return d.getHours()*60+d.getMinutes()<h*60+m});
-  if(idx<0)idx=todayRows.length;
-  const lesson=todayRows[idx];
-  $('next').textContent=lesson||'Уроков сегодня нет';
-  $('nexttime').textContent=lesson?times[idx].join('–'):'На сегодня занятия закончились';
-  const start=lesson?new Date(d.getFullYear(),d.getMonth(),d.getDate(),...times[idx][0].split(':').map(Number)):null;
-  const end=lesson?new Date(d.getFullYear(),d.getMonth(),d.getDate(),...times[idx][1].split(':').map(Number)):null;
-  const active=!!lesson && d>=start && d<end;
-  $('state').textContent=active?'СЕЙЧАС ИДЁТ УРОК':lesson?'ВТОРАЯ СМЕНА':'Расписание';
-  const target=active?end:start;
-  const delta=target?Math.max(0,target-d):0; $('clock').textContent=target?fmt(delta):'';
-  $('countlabel').textContent=active?'До конца урока':lesson?'До начала ближайшего урока':'До следующего учебного дня';
-  $('list').innerHTML=todayRows.slice(idx).map((n,i)=>row(idx+i,n)).join('')||'<p class="muted">Сегодня занятий нет. Выбери «По дням».</p>';
-  $('days').hidden=true;
- }else{
-  $('next').textContent=names[selected]+' · '+dateFor(selected).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
-  $('nexttime').textContent='Расписание на день';$('clock').textContent='Расписание';
-  $('countlabel').textContent='Демонстрационная неделя';
-  $('days').hidden=false;
-  $('days').innerHTML=names.map((n,i)=>'<button class="'+(i===selected?'active':'')+'" data-day="'+i+'">'+n+'</button>').join('');
-  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selected=+b.dataset.day;render()});
-  $('list').innerHTML=week[selected].map((n,i)=>row(i,n)).join('');
- }
+const dayNames=['Пн','Вт','Ср','Чт','Пт'],fullDays=['понедельник','вторник','среда','четверг','пятница'];
+const week=[['Русский язык','Математика','Химия','Труд','Литература','ОБЗР'],['Математика','История','Физкультура','ПрРус','Английский язык','Русский язык','География'],['Английский язык','Математика','ИКТ','История','Биология','Физика','Физкультура'],['Математика','Литература','Математика','Русский язык','География','Музыка'],['Математика','Английский язык','Физика','Физкультура','Биология','Химия','История']];
+const rooms={'Английский язык':'218'},$=id=>document.getElementById(id);
+const defaults={theme:'ios',group:2,clock24:true,countdown:true};let settings={...defaults};
+try{settings={...defaults,...JSON.parse(localStorage.getItem('raspisanie-settings')||'{}')}}catch(e){}
+let page='today',selectedDay=Math.min((new Date().getDay()+6)%7,4);
+function saveSettings(){localStorage.setItem('raspisanie-settings',JSON.stringify(settings));try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme);ScheduleAndroid.setGroup(settings.group)}}catch(e){}}
+function applySettings(){document.body.dataset.theme=settings.theme;document.querySelectorAll('[data-theme-choice]').forEach(b=>{let on=b.dataset.themeChoice===settings.theme;b.classList.toggle('selected',on);b.querySelector('.theme-check').textContent=on?'✓':''});$('groupButton').textContent='Подгруппа '+settings.group;document.querySelectorAll('[data-group]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.group)===settings.group));$('timeSwitch').setAttribute('aria-checked',String(settings.clock24));$('countSwitch').setAttribute('aria-checked',String(settings.countdown))}
+function showTime(value){if(settings.clock24)return value;let [h,m]=value.split(':').map(Number),suffix=h>=12?'PM':'AM';return (h%12||12)+':'+String(m).padStart(2,'0')+' '+suffix}
+function dateFor(i){let d=new Date();d.setDate(d.getDate()+i-((d.getDay()+6)%7));return d}
+function fmtDate(d){return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
+function timer(ms){let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function row(i,name){let room=rooms[name]||'212';return '<article class="lesson"><div><div class="lesson-time">'+showTime(times[i][0])+'</div><div class="lesson-end">'+showTime(times[i][1])+'</div></div><div><div class="lesson-name">'+name+'</div><div class="lesson-sub">'+(i+1)+'-й урок</div></div><div class="lesson-room">каб. '+room+'</div></article>'}
+function renderDayButtons(){$('dayList').innerHTML=dayNames.map((n,i)=>'<button class="day-button '+(selectedDay===i?'active':'')+'" data-day="'+i+'">'+n+'<small>'+dateFor(i).getDate()+'</small></button>').join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=Number(b.dataset.day);renderSchedule()})}
+function renderSchedule(){
+ const now=new Date(),wd=(now.getDay()+6)%7,isToday=page==='today',day=isToday?Math.min(wd,4):selectedDay,lessons=week[day]||[];
+ let index=isToday?lessons.findIndex((_,i)=>{let [h,m]=times[i][1].split(':').map(Number);return now.getHours()*60+now.getMinutes()<h*60+m}):0;if(index<0)index=lessons.length;
+ const nextName=lessons[index],start=nextName?new Date(now.getFullYear(),now.getMonth(),now.getDate(),...times[index][0].split(':').map(Number)):null,end=nextName?new Date(now.getFullYear(),now.getMonth(),now.getDate(),...times[index][1].split(':').map(Number)):null,active=!!nextName&&isToday&&now>=start&&now<end,target=active?end:start;
+ $('heroBadge').textContent=active?'СЕЙЧАС':nextName?'ДАЛЕЕ':'ГОТОВО';$('heroCount').textContent=nextName?(index+1)+'-й урок из '+lessons.length:'На сегодня всё';
+ $('heroSubject').textContent=isToday?(nextName||'Уроков больше нет'):(dayNames[day]+' · '+fmtDate(dateFor(day)));
+ $('heroRoom').textContent=isToday?(nextName?'каб. '+(rooms[nextName]||'212'):'Можно отдыхать'):'Расписание на день';
+ $('heroMeta').textContent=isToday?(nextName?fullDays[day]+', '+fmtDate(now)+' · '+showTime(times[index][0])+'–'+showTime(times[index][1])+' · уроки по 40 мин':'Занятия на сегодня закончились'):fullDays[day]+', '+fmtDate(dateFor(day))+' · '+lessons.length+' уроков';
+ $('countLabel').textContent=active?'До конца урока':'До начала урока';$('countdown').textContent=settings.countdown&&target?timer(Math.max(0,target-now)):'';
+ $('homeTime').textContent=active?'До '+showTime(times[index][1]):nextName?'Домой в '+showTime(times[lessons.length-1]?.[1]||'18:55'):'Хорошего дня';
+ $('dayTools').hidden=isToday;$('sectionTitle').innerHTML=fullDays[day]+', '+fmtDate(dateFor(day))+' <span class="duration">40 мин</span>';
+ if(!isToday)renderDayButtons();$('lessonList').innerHTML=(isToday?lessons.slice(index):lessons).map((n,k)=>row(isToday?index+k:k,n)).join('')||'<div class="empty">'+(isToday?'На сегодня занятий больше нет.':'На этот день уроки пока не добавлены.')+'</div>';
+ if(nextName){$('previewSubject').textContent=nextName;$('previewTime').textContent=dayNames[day]+', '+showTime(times[index][0])+'–'+showTime(times[index][1])}
 }
-function row(i,n){return '<div class="card"><span class="num">'+(i+1)+'</span><span class="name">'+n+'</span><span class="time">'+times[i].join('–')+'</span></div>'}
-function fmt(ms){let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
-$('group').onclick=()=>{group=group===1?2:1;render()};
-$('today').onclick=()=>{mode='today';$('today').classList.add('active');$('all').classList.remove('active');render()};
-$('all').onclick=()=>{mode='all';$('all').classList.add('active');$('today').classList.remove('active');render()};
-render();setInterval(render,1000);
+function switchPage(next){page=next;$('schedulePage').style.display=next==='settings'?'none':'block';$('settingsPage').style.display=next==='settings'?'block':'none';$('tabToday').classList.toggle('active',next==='today');$('tabDays').classList.toggle('active',next==='days');$('tabSettings').classList.toggle('active',next==='settings');if(next!=='settings')renderSchedule()}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
+$('tabToday').onclick=()=>switchPage('today');$('tabDays').onclick=()=>switchPage('days');$('tabSettings').onclick=()=>switchPage('settings');
+$('prevDay').onclick=()=>{selectedDay=(selectedDay+4)%5;renderSchedule()};$('nextDay').onclick=()=>{selectedDay=(selectedDay+1)%5;renderSchedule()};
+$('groupButton').onclick=()=>{settings.group=settings.group===1?2:1;applySettings();saveSettings();toast('Подгруппа '+settings.group)};
+document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{settings.theme=b.dataset.themeChoice;applySettings();saveSettings();toast('Тема изменена')});
+document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{settings.group=Number(b.dataset.group);applySettings();saveSettings();toast('Подгруппа сохранена')});
+$('timeSwitch').onclick=()=>{settings.clock24=!settings.clock24;applySettings();saveSettings();renderSchedule()};$('countSwitch').onclick=()=>{settings.countdown=!settings.countdown;applySettings();saveSettings();renderSchedule()};
+$('refreshWidget').onclick=()=>{try{if(window.ScheduleAndroid){ScheduleAndroid.refreshWidget();toast('Виджет обновлён')}else toast('Настройка сохранена')}catch(e){toast('Настройка сохранена')}};
+$('repoButton').onclick=()=>{try{if(window.ScheduleAndroid)ScheduleAndroid.openRepository();else location.href='https://github.com/Santozze/RaspisanieAndroid'}catch(e){}};
+applySettings();try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme);ScheduleAndroid.setGroup(settings.group)}}catch(e){}
+renderSchedule();setInterval(()=>{if(page!=='settings')renderSchedule()},1000);
 </script></body></html>
