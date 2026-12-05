@@ -4,17 +4,17 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:padding="6dp"
+    android:padding="7dp"
     android:background="@drawable/widget_background">
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="0.92"
-        android:layout_marginEnd="5dp"
+        android:layout_weight="1"
+        android:layout_marginEnd="7dp"
         android:orientation="vertical"
         android:gravity="center_vertical"
-        android:padding="10dp"
+        android:padding="12dp"
         android:background="@drawable/widget_current_background">
 
         <LinearLayout
@@ -41,8 +41,8 @@
             android:layout_marginTop="3dp" android:text="Подгруппа 2" android:textColor="#AFA3AF" android:textSize="9sp"/>
     </LinearLayout>
 
-    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.08"
-        android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="2dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="2dp" android:paddingEnd="2dp">
         <TextView android:id="@+id/widget_later_title" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="ПОТОМ" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.08"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
