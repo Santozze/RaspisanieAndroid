@@ -32,13 +32,20 @@ class ScheduleWidget : AppWidgetProvider() {
             val prefs = context.getSharedPreferences("schedule_settings", Context.MODE_PRIVATE)
             val group = if (prefs.getInt("group", 2) == 1) 1 else 2
             val now = LocalTime.now()
-            val nextDate = (0L..7L).map { today.plusDays(it) }.firstOrNull { date ->
-                val dayLessons = ScheduleData.week[date.dayOfWeek].orEmpty()
-                dayLessons.any { date.isAfter(today) || now < it.end }
-            } ?: today
-            val lessons = ScheduleData.week[nextDate.dayOfWeek].orEmpty().map { it.forGroup(group) }
-            val nextIndex = if (nextDate == today) lessons.indexOfFirst { now < it.end }.let { if (it < 0) lessons.size else it } else 0
-            val current = lessons.getOrNull(nextIndex)
+            // Today's card must stay "ГОТОВО / На сегодня" after the final lesson.
+            // The right-hand "ПОТОМ" column can then preview the next school day.
+            val todayLessons = ScheduleData.week[today.dayOfWeek].orEmpty().map { it.forGroup(group) }
+            val todayIndex = todayLessons.indexOfFirst { now < it.end }
+            val isDoneForToday = todayIndex < 0
+            val nextDate = if (!isDoneForToday) today else {
+                (1L..7L).map { today.plusDays(it) }.firstOrNull { date ->
+                    ScheduleData.week[date.dayOfWeek].orEmpty().isNotEmpty()
+                } ?: today
+            }
+            val lessons = if (nextDate == today) todayLessons
+                else ScheduleData.week[nextDate.dayOfWeek].orEmpty().map { it.forGroup(group) }
+            val nextIndex = if (nextDate == today) todayIndex else 0
+            val current = if (isDoneForToday) null else lessons.getOrNull(nextIndex)
             val active = current != null && nextDate == today && now >= current.start
             val target = current?.let { if (active) it.end else it.start }
             val secondsLeft = target?.let {
@@ -65,12 +72,12 @@ class ScheduleWidget : AppWidgetProvider() {
             }
             val dayName = nextDate.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale("ru"))
                 .replaceFirstChar { it.uppercase(Locale("ru")) }
-            val upcoming = if (current == null) emptyList() else lessons.drop(nextIndex + 1).take(3)
+            val upcoming = if (isDoneForToday) lessons.take(3) else lessons.drop(nextIndex + 1).take(3)
 
             ids.forEach { id ->
                 val views = RemoteViews(context.packageName, R.layout.widget_schedule)
                 views.setTextViewText(R.id.widget_status, status)
-                views.setTextViewText(R.id.widget_number, current?.let { "${it.number} урок" } ?: "На сегодня")
+                views.setTextViewText(R.id.widget_number, if (isDoneForToday) "На сегодня" else current?.let { "${it.number} урок" } ?: "На сегодня")
                 views.setTextViewText(R.id.widget_subject, current?.name ?: "Уроков больше нет")
                 views.setTextViewText(R.id.widget_room, current?.room?.let { "каб. $it" } ?: "")
                 views.setTextViewText(R.id.widget_dayline, current?.let { (if (active) "До конца " else "До урока ") + countdown + " · $dayName ${it.start}" } ?: "Можно отдыхать")
