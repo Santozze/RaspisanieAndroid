@@ -17,7 +17,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .room{color:var(--accent);font-size:17px;font-weight:850;margin:0 0 12px}.hero-meta{color:var(--muted);font-size:14px;font-weight:600}
 .countdown-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:22px}.countdown-label{font-size:13px;color:var(--muted);font-weight:650}.countdown{font-size:clamp(30px,8vw,48px);font-weight:900;letter-spacing:-1.5px;line-height:1.1;font-variant-numeric:tabular-nums}.home-time{color:var(--accent);background:var(--soft);padding:7px 10px;border-radius:12px;font-size:12px;font-weight:850;white-space:nowrap;margin-bottom:3px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:var(--surface);border-radius:19px;margin:18px 0}.tabs button{border:0;border-radius:14px;padding:12px 4px;background:transparent;color:var(--muted);font-weight:800;font-size:14px}.tabs button.active{background:var(--surface3);color:var(--text)}
-.day-tools{display:flex;gap:8px;margin:14px 0 20px}.arrow{width:42px;flex:0 0 42px;border:0;border-radius:15px;background:var(--surface);color:var(--accent);font-size:22px;font-weight:800}.day-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;flex:1}
+.day-tools[hidden]{display:none!important}.day-tools{display:flex;gap:8px;margin:14px 0 20px}.arrow{width:42px;flex:0 0 42px;border:0;border-radius:15px;background:var(--surface);color:var(--accent);font-size:22px;font-weight:800}.day-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;flex:1}
 .day-button{border:0;border-radius:15px;background:var(--surface);color:var(--muted);padding:10px 3px;font-weight:800}.day-button small{display:block;font-size:12px;margin-top:2px}.day-button.active{background:var(--soft);color:var(--accent);outline:1px solid var(--line)}
 .section-title{display:flex;align-items:center;gap:9px;color:var(--accent);font-weight:900;font-size:18px;margin:0 4px 12px}.duration{font-size:11px;color:var(--text);background:var(--surface2);padding:4px 8px;border-radius:9px}
 .lesson-list{display:grid;gap:8px}.lesson{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid #ffffff08;border-left:5px solid #78aaff;border-radius:21px;padding:13px 13px 13px 15px;min-height:76px}
@@ -110,7 +110,7 @@ function dateFor(i){let d=new Date();d.setDate(d.getDate()+i-((d.getDay()+6)%7))
 function fmtDate(d){return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
 function timer(ms){let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
 function slotMinutes(slot){const [sh,sm]=slot[0].split(':').map(Number),[eh,em]=slot[1].split(':').map(Number);return eh*60+em-(sh*60+sm)}
-function getLesson(day,index){const item=week[day]?.[index];if(!item)return null;return item.variants?item.variants[settings.group-1]:item}
+function getLesson(day,index){const item=week[day] ? week[day][index] : null;if(!item)return null;return item.variants?item.variants[settings.group-1]:item}
 function row(day,index){const lesson=getLesson(day,index),slot=timeSlots[day][index];return '<article class="lesson"><div><div class="lesson-time">'+showTime(slot[0])+'</div><div class="lesson-end">'+showTime(slot[1])+'</div></div><div><div class="lesson-name">'+lesson.name+'</div><div class="lesson-sub">'+(index+1)+'-й урок'+(week[day][index].variants?' · '+settings.group+' группа':'')+'</div></div>'+(lesson.room?'<div class="lesson-room">каб. '+lesson.room+'</div>':'')+'</article>'}
 function renderDayButtons(){$('dayList').innerHTML=dayNames.map((n,i)=>'<button class="day-button '+(selectedDay===i?'active':'')+'" data-day="'+i+'">'+n+'<small>'+dateFor(i).getDate()+'</small></button>').join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=Number(b.dataset.day);renderSchedule()})}
 function findNextLesson(now){
@@ -135,12 +135,12 @@ function renderSchedule(){
   const next=findNextLesson(now);
   const day=next?next.day:0,lessons=week[day]||[],slots=timeSlots[day]||[];
   const nextLesson=next?getLesson(day,next.index):null;
-  const date=next?.date||dateFor(day);
-  const active=!!next?.active,target=active?next.end:next?.start;
+  const date=(next && next.date) ? next.date : dateFor(day);
+  const active=!!(next && next.active),target=active?next.end:(next ? next.start : null);
   const dateLabel=fullDays[day]+', '+fmtDate(date);
   $('heroBadge').textContent=active?'СЕЙЧАС':nextLesson?'ДАЛЕЕ':'ГОТОВО';
   $('heroCount').textContent=nextLesson?(next.index+1)+'-й урок из '+lessons.length:'На сегодня всё';
-  $('heroSubject').textContent=nextLesson?.name||'Расписание завершено';
+  $('heroSubject').textContent=(nextLesson ? nextLesson.name : null)||'Расписание завершено';
   $('heroRoom').textContent=nextLesson?(nextLesson.room?'каб. '+nextLesson.room:'Кабинет не указан'):'Хорошего дня';
   $('heroMeta').textContent=nextLesson?dateLabel+' · '+showTime(slots[next.index][0])+'–'+showTime(slots[next.index][1])+' · '+slotMinutes(slots[next.index])+' мин':'Нет ближайших занятий';
   $('countLabel').textContent=active?'До конца урока':'До начала следующего урока';
@@ -173,5 +173,6 @@ document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{settings.gro
 $('timeSwitch').onclick=()=>{settings.clock24=!settings.clock24;applySettings();saveSettings();renderSchedule()};$('countSwitch').onclick=()=>{settings.countdown=!settings.countdown;applySettings();saveSettings();renderSchedule()};
 $('refreshWidget').onclick=()=>{try{if(window.ScheduleAndroid){ScheduleAndroid.refreshWidget();toast('Виджет обновлён')}else toast('Настройка сохранена')}catch(e){toast('Настройка сохранена')}};
 $('repoButton').onclick=()=>{try{if(window.ScheduleAndroid)ScheduleAndroid.openRepository();else location.href='https://github.com/Santozze/RaspisanieAndroid'}catch(e){}};
+window.onerror=function(message,source,line){$('heroSubject').textContent='Ошибка загрузки расписания';$('heroRoom').textContent='Обнови приложение';$('heroMeta').textContent=String(message)+' · строка '+line;$('countdown').textContent='';return true};
 applySettings();try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme);ScheduleAndroid.setGroup(settings.group)}}catch(e){}
 renderSchedule();setInterval(()=>{if(page!=='settings')renderSchedule()},1000);</script></body></html>
