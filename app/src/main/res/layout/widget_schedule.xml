@@ -45,23 +45,47 @@
         android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="2dp" android:paddingEnd="2dp">
         <TextView android:id="@+id/widget_later_title" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="ПОТОМ" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.08"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
+        <LinearLayout android:id="@+id/widget_next_row1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
             android:gravity="center_vertical" android:background="@drawable/widget_row_background" android:paddingHorizontal="8dp" android:layout_marginTop="5dp">
             <TextView android:id="@+id/widget_next1_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="08:50" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp"/>
             <TextView android:id="@+id/widget_next1_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="7dp" android:text="ОБЗР" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/>
             <TextView android:id="@+id/widget_next1_room" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="212" android:textColor="#FFB1CC" android:textSize="9sp" android:textStyle="bold" android:background="@drawable/widget_tag_background" android:paddingHorizontal="7dp" android:paddingVertical="5dp"/>
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
+        <LinearLayout android:id="@+id/widget_next_row2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
             android:gravity="center_vertical" android:background="@drawable/widget_row_background" android:paddingHorizontal="8dp" android:layout_marginTop="5dp">
             <TextView android:id="@+id/widget_next2_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="09:40" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp"/>
             <TextView android:id="@+id/widget_next2_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="7dp" android:text="Обществознание" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/>
             <TextView android:id="@+id/widget_next2_room" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="212" android:textColor="#FFB1CC" android:textSize="9sp" android:textStyle="bold" android:background="@drawable/widget_tag_background" android:paddingHorizontal="7dp" android:paddingVertical="5dp"/>
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
+        <LinearLayout android:id="@+id/widget_next_row3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
             android:gravity="center_vertical" android:background="@drawable/widget_row_background" android:paddingHorizontal="8dp" android:layout_marginTop="5dp">
             <TextView android:id="@+id/widget_next3_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="10:30" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp"/>
             <TextView android:id="@+id/widget_next3_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="7dp" android:text="Математика" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/>
             <TextView android:id="@+id/widget_next3_room" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="212" android:textColor="#FFB1CC" android:textSize="9sp" android:textStyle="bold" android:background="@drawable/widget_tag_background" android:paddingHorizontal="7dp" android:paddingVertical="5dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_next_row4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
+            android:gravity="center_vertical" android:background="@drawable/widget_row_background" android:paddingHorizontal="8dp" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/widget_next4_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="08:50" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp"/>
+            <TextView android:id="@+id/widget_next1_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="7dp" android:text="ОБЗР" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/widget_next1_room" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="212" android:textColor="#FFB1CC" android:textSize="9sp" android:textStyle="bold" android:background="@drawable/widget_tag_background" android:paddingHorizontal="7dp" android:paddingVertical="5dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_next_row5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
+            android:gravity="center_vertical" android:background="@drawable/widget_row_background" android:paddingHorizontal="8dp" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/widget_next5_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="09:40" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp"/>
+            <TextView android:id="@+id/widget_next2_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="7dp" android:text="Обществознание" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/widget_next2_room" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="212" android:textColor="#FFB1CC" android:textSize="9sp" android:textStyle="bold" android:background="@drawable/widget_tag_background" android:paddingHorizontal="7dp" android:paddingVertical="5dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_next_row6" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
+            android:gravity="center_vertical" android:background="@drawable/widget_row_background" android:paddingHorizontal="8dp" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/widget_next6_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="10:30" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp"/>
+            <TextView android:id="@+id/widget_next3_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="7dp" android:text="Математика" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/widget_next3_room" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="212" android:textColor="#FFB1CC" android:textSize="9sp" android:textStyle="bold" android:background="@drawable/widget_tag_background" android:paddingHorizontal="7dp" android:paddingVertical="5dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_next_row7" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
+            android:gravity="center_vertical" android:background="@drawable/widget_row_background" android:paddingHorizontal="8dp" android:layout_marginTop="5dp">
+            <TextView android:id="@+id/widget_next7_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="08:50" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp"/>
+            <TextView android:id="@+id/widget_next1_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="7dp" android:text="ОБЗР" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/widget_next1_room" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="212" android:textColor="#FFB1CC" android:textSize="9sp" android:textStyle="bold" android:background="@drawable/widget_tag_background" android:paddingHorizontal="7dp" android:paddingVertical="5dp"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
