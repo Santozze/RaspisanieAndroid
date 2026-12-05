@@ -41,6 +41,13 @@ class ScheduleBridge(context: Context) {
     }
 
     @JavascriptInterface
+    fun setWidgetLessonCount(count: Int) {
+        appContext.getSharedPreferences("schedule_settings", Context.MODE_PRIVATE)
+            .edit().putInt("widget_lesson_count", count.coerceIn(1, 7)).apply()
+        ScheduleWidget.refresh(appContext)
+    }
+
+    @JavascriptInterface
     fun refreshWidget() = ScheduleWidget.refresh(appContext)
 
     @JavascriptInterface
