@@ -74,3 +74,13 @@ jobs:
             --title "Расписание 1.1" \
             --notes "Версия 1.1. Для первого перехода со старой сборки может потребоваться удалить прежнее приложение. Для обновлений поверх приложения настройте постоянный ключ подписи Android в GitHub Secrets." \
             --latest
+      - name: Remove older releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP_TAG: v1.1.${{ github.run_number }}
+        run: |
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' | while read -r tag; do
+            if [ "$tag" != "$KEEP_TAG" ]; then
+              gh release delete "$tag" --yes --cleanup-tag
+            fi
+          done
