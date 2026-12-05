@@ -18,19 +18,24 @@
 
 ## 🇷🇺 Русский
 
-**Расписание** — простой проект Android-приложения и виджета для просмотра уроков. Исходный код открыт: скачай проект, измени предметы, время, оформление и собери собственную версию.
+**Расписание** — открытый Android-проект приложения и виджета для просмотра уроков. Исходный код можно адаптировать под свой класс, заменить предметы и время, выбрать оформление и собрать собственную версию.
 
 В репозитории по умолчанию находится пример расписания **8Д, вторая смена**. Это только стартовый вариант — его можно полностью заменить.
 
 ### Возможности
 
-- просмотр ближайших уроков;
-- расписание по учебным дням;
-- отображение времени начала и окончания занятий;
-- переключатель подгрупп;
-- виджет Android с ближайшим уроком;
-- тёмный интерфейс с голубыми акцентами;
-- автоматическая сборка APK через GitHub Actions.
+- экран ближайших уроков в стиле iOS;
+- просмотр расписания по учебным дням;
+- отдельная вкладка настроек;
+- темы **iOS Midnight**, **MD3 Pink**, **Светлая** и **Ocean**;
+- выбор подгруппы, 12/24-часового формата и обратного отсчёта;
+- Android-виджет с текущим и следующими уроками;
+- цвет виджета синхронизируется с выбранной темой;
+- автоматическая сборка APK и публикация в GitHub Releases.
+
+### Скачать готовое приложение
+
+Открой **[Последний релиз / Download APK](https://github.com/Santozze/RaspisanieAndroid/releases/latest)** и скачай файл `Raspisanie-....apk` из раздела Assets. Это обычный установочный APK — ZIP распаковывать не нужно.
 
 ### Предпросмотр
 
@@ -40,8 +45,6 @@
 
 ### Настройка под себя
 
-Самое важное — расписание можно заменить под свои предметы и время:
-
 1. Открой [CUSTOMIZATION.md](CUSTOMIZATION.md).
 2. Измени предметы и время в `app/src/main/assets/index.html`.
 3. Обнови те же данные для Android-виджета в `app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt`.
@@ -50,30 +53,15 @@
 
 **Важно:** экран приложения и Android-виджет используют отдельные списки расписания. Измени оба файла, чтобы данные совпадали.
 
-### Скачать APK
-
-1. Перейди в [GitHub Actions](https://github.com/Santozze/RaspisanieAndroid/actions).
-2. Открой последний успешный запуск **Build Android APK**.
-3. Найди блок **Artifacts**.
-4. Скачай архив `raspisanie-debug-apk`, распакуй и установи APK на Android.
-
-Архив появляется только после успешной сборки.
-
 ### Сборка
 
-Требуются Android Studio, Android SDK 35 и JDK 17.
-
-Открой папку проекта и запусти:
+Требуются Android Studio, Android SDK 35 и JDK 17. Запусти:
 
 ```bash
 gradle assembleDebug
 ```
 
-APK будет находиться в:
-
-```
-app/build/outputs/apk/debug/app-debug.apk
-```
+APK появится в `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions также собирает APK и публикует его в Releases после push изменений приложения в `main`.
 
 ### Структура проекта
 
@@ -81,7 +69,7 @@ app/build/outputs/apk/debug/app-debug.apk
 .
 ├── app/
 │   └── src/main/
-│       ├── assets/index.html       # Экран и данные расписания
+│       ├── assets/index.html       # Экран, темы, настройки и данные
 │       ├── java/.../MainActivity.kt
 │       ├── java/.../ScheduleWidget.kt # Данные и логика виджета
 │       └── res/                    # Иконка, тема, ресурсы виджета
@@ -112,19 +100,24 @@ app/build/outputs/apk/debug/app-debug.apk
 
 ## 🇬🇧 English
 
-**Расписание** is a simple Android timetable app and home-screen widget. The source code is open: download the project, edit subjects, lesson times and appearance, then build your own version.
+**Расписание** is an open-source Android timetable app and home-screen widget. Adapt it to your class, edit subjects and lesson times, choose an appearance, and build your own version.
 
 The repository includes a sample timetable for **class 8D, afternoon shift**. It is only a starting point and can be replaced completely.
 
 ### Features
 
-- upcoming lessons;
+- iOS-inspired upcoming lessons screen;
 - weekday timetable;
-- lesson start and end times;
-- subgroup selector;
-- Android home-screen widget with the next lesson;
-- dark interface with blue accents;
-- automatic APK builds with GitHub Actions.
+- dedicated settings tab;
+- **iOS Midnight**, **MD3 Pink**, **Light**, and **Ocean** themes;
+- subgroup, 12/24-hour clock, and countdown settings;
+- Android widget with the current and upcoming lessons;
+- widget accent follows the selected app theme;
+- automated APK builds and GitHub Releases publishing.
+
+### Download APK
+
+Open the **[Latest Release](https://github.com/Santozze/RaspisanieAndroid/releases/latest)** and download the `Raspisanie-....apk` file from Assets. It is a directly installable APK; no ZIP extraction is needed.
 
 ### Customize it
 
@@ -136,17 +129,9 @@ The repository includes a sample timetable for **class 8D, afternoon shift**. It
 
 **Note:** the app screen and Android widget keep their timetable data in separate files. Update both to keep them in sync.
 
-### Download the APK
-
-Open [GitHub Actions](https://github.com/Santozze/RaspisanieAndroid/actions), select the latest successful **Build Android APK** run, and download the `raspisanie-debug-apk` artifact.
-
-The artifact is available only after a successful build.
-
 ### Build locally
 
-Requirements: Android Studio, Android SDK 35 and JDK 17.
-
-Run `gradle assembleDebug`. The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+Requirements: Android Studio, Android SDK 35 and JDK 17. Run `gradle assembleDebug`. The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions also builds and publishes APK releases after app changes are pushed to `main`.
 
 ### Contributing
 
