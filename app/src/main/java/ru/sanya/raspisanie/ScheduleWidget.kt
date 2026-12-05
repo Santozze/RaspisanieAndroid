@@ -31,6 +31,7 @@ class ScheduleWidget : AppWidgetProvider() {
             val today = LocalDate.now()
             val prefs = context.getSharedPreferences("schedule_settings", Context.MODE_PRIVATE)
             val group = if (prefs.getInt("group", 2) == 1) 1 else 2
+            val widgetLessonCount = prefs.getInt("widget_lesson_count", 3).coerceIn(1, 7)
             val now = LocalTime.now()
             // Today's card must stay "ГОТОВО / На сегодня" after the final lesson.
             // The right-hand "ПОТОМ" column can then preview the next school day.
@@ -72,7 +73,7 @@ class ScheduleWidget : AppWidgetProvider() {
             }
             val dayName = nextDate.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale("ru"))
                 .replaceFirstChar { it.uppercase(Locale("ru")) }
-            val upcoming = if (isDoneForToday) lessons.take(3) else lessons.drop(nextIndex + 1).take(3)
+            val upcoming = if (isDoneForToday) lessons.take(widgetLessonCount) else lessons.drop(nextIndex + 1).take(widgetLessonCount)
 
             ids.forEach { id ->
                 val views = RemoteViews(context.packageName, R.layout.widget_schedule)
@@ -85,24 +86,24 @@ class ScheduleWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_group, "Подгруппа $group")
                 views.setTextViewText(R.id.widget_later_title, "ПОТОМ")
 
-                val rowIds = listOf(
-                    Triple(R.id.widget_next1_time, R.id.widget_next1_name, R.id.widget_next1_room),
-                    Triple(R.id.widget_next2_time, R.id.widget_next2_name, R.id.widget_next2_room),
-                    Triple(R.id.widget_next3_time, R.id.widget_next3_name, R.id.widget_next3_room)
-                )
+                val rowIds = (1..7).map { index ->
+                    val timeId = context.resources.getIdentifier("widget_next${index}_time", "id", context.packageName)
+                    val nameId = context.resources.getIdentifier("widget_next${index}_name", "id", context.packageName)
+                    val roomId = context.resources.getIdentifier("widget_next${index}_room", "id", context.packageName)
+                    val containerId = context.resources.getIdentifier("widget_next_row${index}", "id", context.packageName)
+                    listOf(timeId, nameId, roomId, containerId)
+                }
                 rowIds.forEachIndexed { index, row ->
                     val lesson = upcoming.getOrNull(index)
-                    if (lesson == null) {
-                        views.setViewVisibility(row.first, View.GONE)
-                        views.setViewVisibility(row.second, View.GONE)
-                        views.setViewVisibility(row.third, View.GONE)
-                    } else {
-                        views.setViewVisibility(row.first, View.VISIBLE)
-                        views.setViewVisibility(row.second, View.VISIBLE)
-                        views.setViewVisibility(row.third, if (lesson.room == null) View.GONE else View.VISIBLE)
-                        views.setTextViewText(row.first, lesson.start.toString())
-                        views.setTextViewText(row.second, lesson.name)
-                        lesson.room?.let { views.setTextViewText(row.third, it) }
+                    val visible = lesson != null && index < widgetLessonCount
+                    views.setViewVisibility(row[3], if (visible) View.VISIBLE else View.GONE)
+                    if (lesson != null && visible) {
+                        views.setViewVisibility(row[0], View.VISIBLE)
+                        views.setViewVisibility(row[1], View.VISIBLE)
+                        views.setViewVisibility(row[2], if (lesson.room == null) View.GONE else View.VISIBLE)
+                        views.setTextViewText(row[0], lesson.start.toString())
+                        views.setTextViewText(row[1], lesson.name)
+                        lesson.room?.let { views.setTextViewText(row[2], it) }
                     }
                 }
 
@@ -110,10 +111,10 @@ class ScheduleWidget : AppWidgetProvider() {
                 views.setTextColor(R.id.widget_subject, Color.WHITE)
                 views.setTextColor(R.id.widget_room, accent)
                 views.setTextColor(R.id.widget_later_title, accent)
-                listOf(R.id.widget_next1_time, R.id.widget_next2_time, R.id.widget_next3_time).forEach {
+                (1..7).flatMap { i -> listOf("widget_next${i}_time", "widget_next${i}_name", "widget_next${i}_room") }.mapNotNull { context.resources.getIdentifier(it, "id", context.packageName).takeIf { id -> id != 0 } }.forEach {
                     views.setTextColor(it, accent)
                 }
-                listOf(R.id.widget_next1_room, R.id.widget_next2_room, R.id.widget_next3_room).forEach {
+                (1..7).mapNotNull { i -> context.resources.getIdentifier("widget_next${i}_room", "id", context.packageName).takeIf { id -> id != 0 } }.forEach {
                     views.setTextColor(it, accent)
                 }
 
