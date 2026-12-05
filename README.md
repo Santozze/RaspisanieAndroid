@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="docs/assets/brand-banner.svg" alt="Звонок 8Д — Bell 8D" width="100%">
+<img src="docs/assets/brand-banner.svg" alt="Расписание — open-source Android timetable" width="100%">
 
-# 🔔 Звонок 8Д · Bell 8D
+# Расписание
 
-**Расписание всегда под рукой.**  
-*Your timetable, always at hand.*
+**Открытый Android-проект, который можно настроить под свой класс, группу или личный график.**  
+*An open-source Android timetable you can adapt to your own class, group, or routine.*
 
 [![Build Android APK](https://github.com/Santozze/RaspisanieAndroid/actions/workflows/build-apk.yml/badge.svg)](https://github.com/Santozze/RaspisanieAndroid/actions/workflows/build-apk.yml)
-![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)
-![Platform](https://img.shields.io/badge/Platform-Android-172A45)
 
 </div>
 
@@ -18,77 +18,88 @@
 
 ## 🇷🇺 Русский
 
-**Звонок 8Д** — компактное Android-приложение с расписанием уроков для 8Д. Оно помогает быстро посмотреть ближайшие занятия и расписание на каждый учебный день.
+**Расписание** — простой проект Android-приложения и виджета для просмотра уроков. Исходный код открыт: скачай проект, измени предметы, время, оформление и собери собственную версию.
 
-### ✨ Возможности
+В репозитории по умолчанию находится пример расписания **8Д, вторая смена**. Это только стартовый вариант — его можно полностью заменить.
 
-- **Ближайшие уроки** — список занятий на сегодня и информация о следующем уроке.
-- **Расписание по дням** — просмотр занятий с понедельника по пятницу.
-- **Вторая смена** — время уроков отображается вместе с предметами.
-- **Подгруппа** — переключатель подгрупп в интерфейсе.
-- **Виджет Android** — быстрый просмотр ближайшего урока прямо на главном экране.
-- **Тёмный интерфейс** — спокойная тёмно-синяя тема с голубыми акцентами.
+### Возможности
 
-### 📱 Предпросмотр
+- просмотр ближайших уроков;
+- расписание по учебным дням;
+- отображение времени начала и окончания занятий;
+- переключатель подгрупп;
+- виджет Android с ближайшим уроком;
+- тёмный интерфейс с голубыми акцентами;
+- автоматическая сборка APK через GitHub Actions.
 
-<img src="docs/assets/app-preview.svg" alt="Иллюстрация интерфейса приложения Звонок 8Д" width="720">
+### Предпросмотр
 
-<sub>Иллюстрация интерфейса для страницы проекта. Это концептуальный предпросмотр, а не скриншот запущенного приложения.</sub>
+<img src="docs/assets/app-preview.svg" alt="Схематичный предпросмотр интерфейса Расписание" width="720">
 
-### 🎨 Фирменный стиль
+<sub>Это иллюстрация для README, а не скриншот запущенного приложения.</sub>
 
-| Элемент | Решение |
-|---|---|
-| Название | **Звонок 8Д** |
-| Английское название | **Bell 8D** |
-| Слоган | Расписание всегда под рукой |
-| Основные цвета | Ночной синий, голубой, белый |
-| Символ | Колокольчик с элементами циферблата |
+### Настройка под себя
 
-### 🚀 Как получить APK
+Самое важное — расписание можно заменить под свои предметы и время:
 
-1. Открой вкладку [Actions](https://github.com/Santozze/RaspisanieAndroid/actions).
-2. Выбери последний успешный запуск **Build Android APK**.
-3. Внизу страницы найди раздел **Artifacts**.
-4. Скачай архив `raspisanie-8d-debug-apk` и распакуй его.
-5. Установи APK на Android-устройство.
+1. Открой [CUSTOMIZATION.md](CUSTOMIZATION.md).
+2. Измени предметы и время в `app/src/main/assets/index.html`.
+3. Обнови те же данные для Android-виджета в `app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt`.
+4. При необходимости поменяй название приложения, цвета и иконку.
+5. Собери APK.
 
-Если сборка ещё выполняется или завершилась ошибкой, готового APK в Artifacts пока не будет.
+**Важно:** экран приложения и Android-виджет используют отдельные списки расписания. Измени оба файла, чтобы данные совпадали.
 
-### 🛠 Сборка проекта локально
+### Скачать APK
 
-**Требования:**
-- Android Studio;
-- Android SDK 35;
-- JDK 17.
+1. Перейди в [GitHub Actions](https://github.com/Santozze/RaspisanieAndroid/actions).
+2. Открой последний успешный запуск **Build Android APK**.
+3. Найди блок **Artifacts**.
+4. Скачай архив `raspisanie-8d-debug-apk`, распакуй и установи APK на Android.
 
-Открой проект в Android Studio и запусти задачу:
+Архив появляется только после успешной сборки.
+
+### Сборка
+
+Требуются Android Studio, Android SDK 35 и JDK 17.
+
+Открой папку проекта и запусти:
 
 ```bash
 gradle assembleDebug
 ```
 
-Готовый APK будет создан по пути:
+APK будет находиться в:
 
 ```
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### 📂 Структура проекта
+### Структура проекта
 
 ```
 .
 ├── app/
 │   └── src/main/
-│       ├── assets/index.html       # Интерфейс расписания
+│       ├── assets/index.html       # Экран и данные расписания
 │       ├── java/.../MainActivity.kt
-│       ├── java/.../ScheduleWidget.kt
-│       └── res/                    # Ресурсы и Android-виджет
-├── docs/assets/                    # Логотип и иллюстрации README
-└── .github/workflows/              # Автоматическая сборка APK
+│       ├── java/.../ScheduleWidget.kt # Данные и логика виджета
+│       └── res/                    # Иконка, тема, ресурсы виджета
+├── docs/assets/                    # Иллюстрации для README
+├── CUSTOMIZATION.md                # Как изменить расписание
+├── CONTRIBUTING.md                 # Как предложить улучшения
+└── LICENSE                         # MIT
 ```
 
-### ℹ️ Техническая информация
+### Участие в проекте
+
+Можно сделать Fork, адаптировать проект и отправить Pull Request с улучшениями. Подробности — в [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Лицензия
+
+Проект распространяется под лицензией **MIT**. Можно использовать, изменять и распространять код с сохранением уведомления об авторских правах и текста лицензии. Полный текст — в файле [LICENSE](LICENSE).
+
+### Технические параметры
 
 - Package ID: `ru.sanya.raspisanie`
 - Минимальная версия: Android 8.0 (API 26)
@@ -97,50 +108,55 @@ app/build/outputs/apk/debug/app-debug.apk
 - Kotlin: 2.0.21
 - Android Gradle Plugin: 8.7.3
 
-**Важно:** README и описание проекта доступны на русском и английском. Сам интерфейс приложения на текущем этапе — на русском языке. В проект включены Android-приложение и виджет; отдельные скрипты Scriptable и интеграция с МЭШ не входят в состав приложения.
-
 ---
 
 ## 🇬🇧 English
 
-**Bell 8D** is a lightweight Android timetable app for class 8D. It makes it easy to check today's lessons and browse the weekly schedule.
+**Расписание** is a simple Android timetable app and home-screen widget. The source code is open: download the project, edit subjects, lesson times and appearance, then build your own version.
 
-### ✨ Features
+The repository includes a sample timetable for **class 8D, afternoon shift**. It is only a starting point and can be replaced completely.
 
-- **Next lessons** — see the remaining lessons for today and what's coming next.
-- **Weekly timetable** — browse the schedule from Monday to Friday.
-- **Afternoon shift** — lesson times are displayed alongside each subject.
-- **Subgroup switcher** — a subgroup selector is available in the interface.
-- **Android home-screen widget** — check the upcoming lesson without opening the app.
-- **Dark interface** — a calm midnight-blue theme with light-blue accents.
+### Features
 
-### 📱 Preview
+- upcoming lessons;
+- weekday timetable;
+- lesson start and end times;
+- subgroup selector;
+- Android home-screen widget with the next lesson;
+- dark interface with blue accents;
+- automatic APK builds with GitHub Actions.
 
-The preview above is a custom concept illustration created for this repository. It is not a screenshot from a running device.
+### Customize it
 
-### 🚀 Download the APK
+1. Read [CUSTOMIZATION.md](CUSTOMIZATION.md).
+2. Edit subjects and times in `app/src/main/assets/index.html`.
+3. Update the matching data for the Android widget in `app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt`.
+4. Optionally change the app name, colors and launcher icon.
+5. Build your APK.
 
-1. Open [GitHub Actions](https://github.com/Santozze/RaspisanieAndroid/actions).
-2. Select the latest successful **Build Android APK** run.
-3. Find the **Artifacts** section at the bottom of the run page.
-4. Download and extract `raspisanie-8d-debug-apk`.
-5. Install the APK on your Android device.
+**Note:** the app screen and Android widget keep their timetable data in separate files. Update both to keep them in sync.
+
+### Download the APK
+
+Open [GitHub Actions](https://github.com/Santozze/RaspisanieAndroid/actions), select the latest successful **Build Android APK** run, and download the `raspisanie-8d-debug-apk` artifact.
 
 The artifact is available only after a successful build.
 
-### 🛠 Build locally
+### Build locally
 
-**Requirements:** Android Studio, Android SDK 35 and JDK 17.
+Requirements: Android Studio, Android SDK 35 and JDK 17.
 
-Run:
+Run `gradle assembleDebug`. The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
 
-```bash
-gradle assembleDebug
-```
+### Contributing
 
-The APK will be generated at `app/build/outputs/apk/debug/app-debug.apk`.
+Fork the project, make your changes and open a Pull Request. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### 📄 Project details
+### License
+
+Released under the **MIT License**. You are free to use, modify and distribute the code, provided that the copyright and license notice are included. See [LICENSE](LICENSE) for the full text.
+
+### Technical details
 
 - Application ID: `ru.sanya.raspisanie`
 - Minimum Android version: 8.0 (API 26)
@@ -149,15 +165,12 @@ The APK will be generated at `app/build/outputs/apk/debug/app-debug.apk`.
 - Kotlin: 2.0.21
 - Android Gradle Plugin: 8.7.3
 
-**Note:** The repository contains the Android app and its home-screen widget. Scriptable scripts and МЭШ integration are not included. The app interface is currently in Russian; this README is bilingual.
-
 ---
 
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="Bell 8D logo" width="84">
+**Расписание · Open source Android project**
 
-**Звонок 8Д · Bell 8D**  
-*Made for a clearer school day.*
+*Fork it. Adapt it. Make it yours.*
 
 </div>
