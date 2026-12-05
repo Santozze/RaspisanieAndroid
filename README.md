@@ -55,7 +55,7 @@
 1. Перейди в [GitHub Actions](https://github.com/Santozze/RaspisanieAndroid/actions).
 2. Открой последний успешный запуск **Build Android APK**.
 3. Найди блок **Artifacts**.
-4. Скачай архив `raspisanie-8d-debug-apk`, распакуй и установи APK на Android.
+4. Скачай архив `raspisanie-debug-apk`, распакуй и установи APK на Android.
 
 Архив появляется только после успешной сборки.
 
@@ -138,7 +138,7 @@ The repository includes a sample timetable for **class 8D, afternoon shift**. It
 
 ### Download the APK
 
-Open [GitHub Actions](https://github.com/Santozze/RaspisanieAndroid/actions), select the latest successful **Build Android APK** run, and download the `raspisanie-8d-debug-apk` artifact.
+Open [GitHub Actions](https://github.com/Santozze/RaspisanieAndroid/actions), select the latest successful **Build Android APK** run, and download the `raspisanie-debug-apk` artifact.
 
 The artifact is available only after a successful build.
 
