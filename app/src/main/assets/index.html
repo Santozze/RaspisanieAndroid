@@ -56,12 +56,51 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 <section class="settings-card"><h3 class="settings-title">О приложении</h3><div class="setting-row"><div class="setting-copy"><div class="setting-label">Расписание</div><div class="setting-help">Открытый проект · версия 1.1</div></div></div><div class="setting-row"><div class="setting-copy"><div class="setting-label">Исходный код</div><div class="setting-help">Можно изменить под свой класс</div></div><button class="pill" id="repoButton">GitHub ↗</button></div></section>
 </main></div><div class="toast" id="toast"></div>
 <script>
-const times=[['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15'],['18:20','18:55']];
 const dayNames=['Пн','Вт','Ср','Чт','Пт'],fullDays=['понедельник','вторник','среда','четверг','пятница'];
-const week=[['Русский язык','Математика','Химия','Труд','Литература','ОБЗР'],['Математика','История','Физкультура','ПрРус','Английский язык','Русский язык','География'],['Английский язык','Математика','ИКТ','История','Биология','Физика','Физкультура'],['Математика','Литература','Математика','Русский язык','География','Музыка'],['Математика','Английский язык','Физика','Физкультура','Биология','Химия','История']];
-const rooms={'Английский язык':'218'},$=id=>document.getElementById(id);
+const timeSlots=[
+ [['14:00','14:40'],['14:50','15:30'],['15:40','16:20'],['16:35','17:15'],['17:25','18:05'],['18:10','18:45']],
+ [['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15'],['18:20','18:55']],
+ [['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15'],['18:20','18:55']],
+ [['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15']],
+ [['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15'],['18:20','18:55']]
+];
+// [предмет, кабинет]; пары с двумя вариантами зависят от выбранной подгруппы.
+const week=[
+ [
+  {name:'Русский язык',room:'304'},{name:'Математика',room:'407'},
+  {name:'Химия',room:'202'},{name:'Труд',room:'301'},
+  {name:'Литература',room:'304'},{name:'ОБЗР',room:'201'}
+ ],
+ [
+  {name:'Математика',room:'407'},{name:'История',room:'302'},
+  {name:'Физкультура'},{name:'ПрРус'},
+  {variants:[{name:'Английский язык',room:'306'},{name:'Английский язык',room:'407'}]},
+  {name:'Русский язык',room:'304'},{name:'География'}
+ ],
+ [
+  {variants:[{name:'Английский язык',room:'306'},{name:'Английский язык',room:'407'}]},
+  {name:'Математика',room:'407'},
+  {variants:[{name:'Информатика',room:'212'},{name:'Информатика',room:'212'}]},
+  {name:'История',room:'302'},{name:'Биология',room:'203'},
+  {name:'Физика',room:'204'},{name:'Физкультура'}
+ ],
+ [
+  {name:'Математика',room:'407'},{name:'Литература',room:'304'},
+  {name:'Математика',room:'407'},{name:'Русский язык',room:'304'},
+  {name:'География'},{name:'Музыка',room:'401'}
+ ],
+ [
+  {name:'Математика',room:'407'},
+  {variants:[{name:'Английский язык',room:'306'},{name:'Английский язык',room:'407'}]},
+  {name:'Физика',room:'204'},{name:'Физкультура'},
+  {name:'Биология',room:'203'},{name:'Химия',room:'202'},
+  {name:'История',room:'302'}
+ ]
+];
+const $=id=>document.getElementById(id);
 const defaults={theme:'ios',group:2,clock24:true,countdown:true};let settings={...defaults};
 try{settings={...defaults,...JSON.parse(localStorage.getItem('raspisanie-settings')||'{}')}}catch(e){}
+settings.group=settings.group===1?1:2;
 let page='today',selectedDay=Math.min((new Date().getDay()+6)%7,4);
 function saveSettings(){localStorage.setItem('raspisanie-settings',JSON.stringify(settings));try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme);ScheduleAndroid.setGroup(settings.group)}}catch(e){}}
 function applySettings(){document.body.dataset.theme=settings.theme;document.querySelectorAll('[data-theme-choice]').forEach(b=>{let on=b.dataset.themeChoice===settings.theme;b.classList.toggle('selected',on);b.querySelector('.theme-check').textContent=on?'✓':''});$('groupButton').textContent='Подгруппа '+settings.group;document.querySelectorAll('[data-group]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.group)===settings.group));$('timeSwitch').setAttribute('aria-checked',String(settings.clock24));$('countSwitch').setAttribute('aria-checked',String(settings.countdown))}
@@ -69,32 +108,33 @@ function showTime(value){if(settings.clock24)return value;let [h,m]=value.split(
 function dateFor(i){let d=new Date();d.setDate(d.getDate()+i-((d.getDay()+6)%7));return d}
 function fmtDate(d){return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
 function timer(ms){let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
-function row(i,name){let room=rooms[name]||'212';return '<article class="lesson"><div><div class="lesson-time">'+showTime(times[i][0])+'</div><div class="lesson-end">'+showTime(times[i][1])+'</div></div><div><div class="lesson-name">'+name+'</div><div class="lesson-sub">'+(i+1)+'-й урок</div></div><div class="lesson-room">каб. '+room+'</div></article>'}
+function getLesson(day,index){const item=week[day]?.[index];if(!item)return null;return item.variants?item.variants[settings.group-1]:item}
+function row(day,index){const lesson=getLesson(day,index),slot=timeSlots[day][index];return '<article class="lesson"><div><div class="lesson-time">'+showTime(slot[0])+'</div><div class="lesson-end">'+showTime(slot[1])+'</div></div><div><div class="lesson-name">'+lesson.name+'</div><div class="lesson-sub">'+(index+1)+'-й урок'+(week[day][index].variants?' · '+settings.group+' группа':'')+'</div></div>'+(lesson.room?'<div class="lesson-room">каб. '+lesson.room+'</div>':'')+'</article>'}
 function renderDayButtons(){$('dayList').innerHTML=dayNames.map((n,i)=>'<button class="day-button '+(selectedDay===i?'active':'')+'" data-day="'+i+'">'+n+'<small>'+dateFor(i).getDate()+'</small></button>').join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=Number(b.dataset.day);renderSchedule()})}
 function renderSchedule(){
- const now=new Date(),wd=(now.getDay()+6)%7,isToday=page==='today',day=isToday?Math.min(wd,4):selectedDay,lessons=week[day]||[];
- let index=isToday?lessons.findIndex((_,i)=>{let [h,m]=times[i][1].split(':').map(Number);return now.getHours()*60+now.getMinutes()<h*60+m}):0;if(index<0)index=lessons.length;
- const nextName=lessons[index],start=nextName?new Date(now.getFullYear(),now.getMonth(),now.getDate(),...times[index][0].split(':').map(Number)):null,end=nextName?new Date(now.getFullYear(),now.getMonth(),now.getDate(),...times[index][1].split(':').map(Number)):null,active=!!nextName&&isToday&&now>=start&&now<end,target=active?end:start;
- $('heroBadge').textContent=active?'СЕЙЧАС':nextName?'ДАЛЕЕ':'ГОТОВО';$('heroCount').textContent=nextName?(index+1)+'-й урок из '+lessons.length:'На сегодня всё';
- $('heroSubject').textContent=isToday?(nextName||'Уроков больше нет'):(dayNames[day]+' · '+fmtDate(dateFor(day)));
- $('heroRoom').textContent=isToday?(nextName?'каб. '+(rooms[nextName]||'212'):'Можно отдыхать'):'Расписание на день';
- $('heroMeta').textContent=isToday?(nextName?fullDays[day]+', '+fmtDate(now)+' · '+showTime(times[index][0])+'–'+showTime(times[index][1])+' · уроки по 40 мин':'Занятия на сегодня закончились'):fullDays[day]+', '+fmtDate(dateFor(day))+' · '+lessons.length+' уроков';
+ const now=new Date(),wd=(now.getDay()+6)%7,isToday=page==='today',day=isToday?Math.min(wd,4):selectedDay,lessons=week[day]||[],slots=timeSlots[day]||[];
+ let index=isToday?slots.findIndex((slot)=>{const [h,m]=slot[1].split(':').map(Number);return now.getHours()*60+now.getMinutes()<h*60+m}):0;if(index<0)index=lessons.length;
+ const nextLesson=getLesson(day,index),slot=slots[index],start=slot?new Date(now.getFullYear(),now.getMonth(),now.getDate(),...slot[0].split(':').map(Number)):null,end=slot?new Date(now.getFullYear(),now.getMonth(),now.getDate(),...slot[1].split(':').map(Number)):null,active=!!nextLesson&&isToday&&now>=start&&now<end,target=active?end:start;
+ $('heroBadge').textContent=active?'СЕЙЧАС':nextLesson?'ДАЛЕЕ':'ГОТОВО';$('heroCount').textContent=nextLesson?(index+1)+'-й урок из '+lessons.length:'На сегодня всё';
+ $('heroSubject').textContent=isToday?(nextLesson?.name||'Уроков больше нет'):(dayNames[day]+' · '+fmtDate(dateFor(day)));
+ $('heroRoom').textContent=isToday?(nextLesson?(nextLesson.room?'каб. '+nextLesson.room:'Кабинет не указан'):'Можно отдыхать'):'Расписание на день';
+ $('heroMeta').textContent=isToday?(nextLesson?fullDays[day]+', '+fmtDate(now)+' · '+showTime(slot[0])+'–'+showTime(slot[1])+' · уроки по 40 мин':'Занятия на сегодня закончились'):fullDays[day]+', '+fmtDate(dateFor(day))+' · '+lessons.length+' уроков';
  $('countLabel').textContent=active?'До конца урока':'До начала урока';$('countdown').textContent=settings.countdown&&target?timer(Math.max(0,target-now)):'';
- $('homeTime').textContent=active?'До '+showTime(times[index][1]):nextName?'Домой в '+showTime(times[lessons.length-1]?.[1]||'18:55'):'Хорошего дня';
+ $('homeTime').textContent=active?'До '+showTime(slot[1]):nextLesson?'Домой в '+showTime(slots[slots.length-1][1]):'Хорошего дня';
  $('dayTools').hidden=isToday;$('sectionTitle').innerHTML=fullDays[day]+', '+fmtDate(dateFor(day))+' <span class="duration">40 мин</span>';
- if(!isToday)renderDayButtons();$('lessonList').innerHTML=(isToday?lessons.slice(index):lessons).map((n,k)=>row(isToday?index+k:k,n)).join('')||'<div class="empty">'+(isToday?'На сегодня занятий больше нет.':'На этот день уроки пока не добавлены.')+'</div>';
- if(nextName){$('previewSubject').textContent=nextName;$('previewTime').textContent=dayNames[day]+', '+showTime(times[index][0])+'–'+showTime(times[index][1])}
+ if(!isToday)renderDayButtons();const visible=isToday?lessons.slice(index):lessons;
+ $('lessonList').innerHTML=visible.map((_,k)=>row(day,isToday?index+k:k)).join('')||'<div class="empty">'+(isToday?'На сегодня занятий больше нет.':'На этот день уроки пока не добавлены.')+'</div>';
+ if(nextLesson){$('previewSubject').textContent=nextLesson.name;$('previewTime').textContent=dayNames[day]+', '+showTime(slot[0])+'–'+showTime(slot[1])}
 }
 function switchPage(next){page=next;$('schedulePage').style.display=next==='settings'?'none':'block';$('settingsPage').style.display=next==='settings'?'block':'none';$('tabToday').classList.toggle('active',next==='today');$('tabDays').classList.toggle('active',next==='days');$('tabSettings').classList.toggle('active',next==='settings');if(next!=='settings')renderSchedule()}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
 $('tabToday').onclick=()=>switchPage('today');$('tabDays').onclick=()=>switchPage('days');$('tabSettings').onclick=()=>switchPage('settings');
 $('prevDay').onclick=()=>{selectedDay=(selectedDay+4)%5;renderSchedule()};$('nextDay').onclick=()=>{selectedDay=(selectedDay+1)%5;renderSchedule()};
-$('groupButton').onclick=()=>{settings.group=settings.group===1?2:1;applySettings();saveSettings();toast('Подгруппа '+settings.group)};
+$('groupButton').onclick=()=>{settings.group=settings.group===1?2:1;applySettings();saveSettings();renderSchedule();toast('Подгруппа '+settings.group)};
 document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{settings.theme=b.dataset.themeChoice;applySettings();saveSettings();toast('Тема изменена')});
-document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{settings.group=Number(b.dataset.group);applySettings();saveSettings();toast('Подгруппа сохранена')});
+document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{settings.group=Number(b.dataset.group);applySettings();saveSettings();renderSchedule();toast('Подгруппа '+settings.group)});
 $('timeSwitch').onclick=()=>{settings.clock24=!settings.clock24;applySettings();saveSettings();renderSchedule()};$('countSwitch').onclick=()=>{settings.countdown=!settings.countdown;applySettings();saveSettings();renderSchedule()};
 $('refreshWidget').onclick=()=>{try{if(window.ScheduleAndroid){ScheduleAndroid.refreshWidget();toast('Виджет обновлён')}else toast('Настройка сохранена')}catch(e){toast('Настройка сохранена')}};
 $('repoButton').onclick=()=>{try{if(window.ScheduleAndroid)ScheduleAndroid.openRepository();else location.href='https://github.com/Santozze/RaspisanieAndroid'}catch(e){}};
 applySettings();try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme);ScheduleAndroid.setGroup(settings.group)}}catch(e){}
-renderSchedule();setInterval(()=>{if(page!=='settings')renderSchedule()},1000);
-</script></body></html>
+renderSchedule();setInterval(()=>{if(page!=='settings')renderSchedule()},1000);</script></body></html>
