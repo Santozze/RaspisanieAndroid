@@ -29,32 +29,31 @@ class ScheduleWidget : AppWidgetProvider() {
 
         private fun updateWidgets(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val today = LocalDate.now()
-            val lessons = ScheduleData.week[today.dayOfWeek].orEmpty()
+            val prefs = context.getSharedPreferences("schedule_settings", Context.MODE_PRIVATE)
+            val group = if (prefs.getInt("group", 2) == 1) 1 else 2
+            val lessons = ScheduleData.week[today.dayOfWeek].orEmpty().map { it.forGroup(group) }
             val now = LocalTime.now()
             val nextIndex = lessons.indexOfFirst { now < it.end }.let { if (it < 0) lessons.size else it }
             val current = lessons.getOrNull(nextIndex)
             val active = current != null && now >= current.start
-            val prefs = context.getSharedPreferences("schedule_settings", Context.MODE_PRIVATE)
-            val theme = prefs.getString("theme", "pink") ?: "pink"
-            val group = prefs.getInt("group", 2)
+            val theme = prefs.getString("theme", "ios") ?: "ios"
             val accent = when (theme) {
-                "ios" -> Color.rgb(135, 190, 255)
+                "pink" -> Color.rgb(255, 177, 204)
                 "light" -> Color.rgb(157, 75, 111)
                 "ocean" -> Color.rgb(128, 216, 232)
-                else -> Color.rgb(255, 177, 204)
+                else -> Color.rgb(135, 190, 255)
             }
             val accentSoft = when (theme) {
-                "ios" -> Color.rgb(37, 53, 73)
+                "pink" -> Color.rgb(87, 56, 71)
                 "light" -> Color.rgb(245, 220, 232)
                 "ocean" -> Color.rgb(29, 61, 77)
-                else -> Color.rgb(87, 56, 71)
+                else -> Color.rgb(37, 53, 73)
             }
             val status = when {
                 current == null -> "ГОТОВО"
                 active -> "СЕЙЧАС"
                 else -> "ДАЛЕЕ"
             }
-            val room = current?.let { ScheduleData.rooms[it.name] ?: "212" } ?: "—"
             val dayName = today.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale("ru"))
                 .replaceFirstChar { it.uppercase(Locale("ru")) }
             val upcoming = if (current == null) emptyList() else lessons.drop(nextIndex + 1).take(3)
@@ -64,7 +63,7 @@ class ScheduleWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_status, status)
                 views.setTextViewText(R.id.widget_number, current?.let { "${it.number} урок" } ?: "На сегодня")
                 views.setTextViewText(R.id.widget_subject, current?.name ?: "Уроков больше нет")
-                views.setTextViewText(R.id.widget_room, if (current == null) "" else "каб. $room")
+                views.setTextViewText(R.id.widget_room, current?.room?.let { "каб. $it" } ?: "")
                 views.setTextViewText(R.id.widget_dayline, current?.let { "$dayName · ${it.start}–${it.end}" } ?: "Можно отдыхать")
                 views.setTextViewText(R.id.widget_group, "Подгруппа $group")
                 views.setTextViewText(R.id.widget_later_title, "ПОТОМ")
@@ -83,10 +82,10 @@ class ScheduleWidget : AppWidgetProvider() {
                     } else {
                         views.setViewVisibility(row.first, View.VISIBLE)
                         views.setViewVisibility(row.second, View.VISIBLE)
-                        views.setViewVisibility(row.third, View.VISIBLE)
+                        views.setViewVisibility(row.third, if (lesson.room == null) View.GONE else View.VISIBLE)
                         views.setTextViewText(row.first, lesson.start.toString())
                         views.setTextViewText(row.second, lesson.name)
-                        views.setTextViewText(row.third, ScheduleData.rooms[lesson.name] ?: "212")
+                        lesson.room?.let { views.setTextViewText(row.third, it) }
                     }
                 }
 
@@ -114,37 +113,78 @@ class ScheduleWidget : AppWidgetProvider() {
     }
 }
 
-data class Lesson(val number: Int, val name: String, val start: LocalTime, val end: LocalTime)
+data class Lesson(
+    val number: Int,
+    val name: String,
+    val room: String?,
+    val start: LocalTime,
+    val end: LocalTime
+)
+
+data class LessonSlot(
+    val number: Int,
+    val name: String,
+    val room: String?,
+    val start: LocalTime,
+    val end: LocalTime,
+    val subgroupNames: Map<Int, Pair<String, String?>> = emptyMap()
+) {
+    fun forGroup(group: Int): Lesson {
+        val selected = subgroupNames[group]
+        return Lesson(number, selected?.first ?: name, selected?.second ?: room, start, end)
+    }
+}
 
 object ScheduleData {
-    fun l(n: Int, name: String, s: String, e: String) =
-        Lesson(n, name, LocalTime.parse(s), LocalTime.parse(e))
-
-    val rooms = mapOf("Английский язык" to "218")
+    private fun t(value: String) = LocalTime.parse(value)
+    private fun l(n: Int, name: String, room: String?, s: String, e: String) =
+        LessonSlot(n, name, room, t(s), t(e))
+    private fun split(n: Int, name: String, room1: String?, room2: String?, s: String, e: String) =
+        LessonSlot(n, name, room2, t(s), t(e), mapOf(1 to (name to room1), 2 to (name to room2)))
 
     val week = mapOf(
         DayOfWeek.MONDAY to listOf(
-            l(1,"Русский язык","13:30","14:10"), l(2,"Математика","14:20","15:00"),
-            l(3,"Химия","15:10","15:50"), l(4,"Труд","16:05","16:45"),
-            l(5,"Литература","16:55","17:35"), l(6,"ОБЗР","17:40","18:15")),
+            l(1, "Русский язык", "304", "14:00", "14:40"),
+            l(2, "Математика", "407", "14:50", "15:30"),
+            l(3, "Химия", "202", "15:40", "16:20"),
+            l(4, "Труд", "301", "16:35", "17:15"),
+            l(5, "Литература", "304", "17:25", "18:05"),
+            l(6, "ОБЗР", "201", "18:10", "18:45")
+        ),
         DayOfWeek.TUESDAY to listOf(
-            l(1,"Математика","13:30","14:10"), l(2,"История","14:20","15:00"),
-            l(3,"Физкультура","15:10","15:50"), l(4,"ПрРус","16:05","16:45"),
-            l(5,"Английский язык","16:55","17:35"), l(6,"Русский язык","17:40","18:15"),
-            l(7,"География","18:20","18:55")),
+            l(1, "Математика", "407", "13:30", "14:10"),
+            l(2, "История", "302", "14:20", "15:00"),
+            l(3, "Физкультура", null, "15:10", "15:50"),
+            l(4, "ПрРус", null, "16:05", "16:45"),
+            split(5, "Английский язык", "306", "407", "16:55", "17:35"),
+            l(6, "Русский язык", "304", "17:40", "18:15"),
+            l(7, "География", null, "18:20", "18:55")
+        ),
         DayOfWeek.WEDNESDAY to listOf(
-            l(1,"Английский язык","13:30","14:10"), l(2,"Математика","14:20","15:00"),
-            l(3,"ИКТ","15:10","15:50"), l(4,"История","16:05","16:45"),
-            l(5,"Биология","16:55","17:35"), l(6,"Физика","17:40","18:15"),
-            l(7,"Физкультура","18:20","18:55")),
+            split(1, "Английский язык", "306", "407", "13:30", "14:10"),
+            l(2, "Математика", "407", "14:20", "15:00"),
+            split(3, "Информатика", "212", "212", "15:10", "15:50"),
+            l(4, "История", "302", "16:05", "16:45"),
+            l(5, "Биология", "203", "16:55", "17:35"),
+            l(6, "Физика", "204", "17:40", "18:15"),
+            l(7, "Физкультура", null, "18:20", "18:55")
+        ),
         DayOfWeek.THURSDAY to listOf(
-            l(1,"Математика","13:30","14:10"), l(2,"Литература","14:20","15:00"),
-            l(3,"Математика","15:10","15:50"), l(4,"Русский язык","16:05","16:45"),
-            l(5,"География","16:55","17:35"), l(6,"Музыка","17:40","18:15")),
+            l(1, "Математика", "407", "13:30", "14:10"),
+            l(2, "Литература", "304", "14:20", "15:00"),
+            l(3, "Математика", "407", "15:10", "15:50"),
+            l(4, "Русский язык", "304", "16:05", "16:45"),
+            l(5, "География", null, "16:55", "17:35"),
+            l(6, "Музыка", "401", "17:40", "18:15")
+        ),
         DayOfWeek.FRIDAY to listOf(
-            l(1,"Математика","13:30","14:10"), l(2,"Английский язык","14:20","15:00"),
-            l(3,"Физика","15:10","15:50"), l(4,"Физкультура","16:05","16:45"),
-            l(5,"Биология","16:55","17:35"), l(6,"Химия","17:40","18:15"),
-            l(7,"История","18:20","18:55"))
+            l(1, "Математика", "407", "13:30", "14:10"),
+            split(2, "Английский язык", "306", "407", "14:20", "15:00"),
+            l(3, "Физика", "204", "15:10", "15:50"),
+            l(4, "Физкультура", null, "16:05", "16:45"),
+            l(5, "Биология", "203", "16:55", "17:35"),
+            l(6, "Химия", "202", "17:40", "18:15"),
+            l(7, "История", "302", "18:20", "18:55")
+        )
     )
 }
