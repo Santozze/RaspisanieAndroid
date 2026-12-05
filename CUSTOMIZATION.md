@@ -2,7 +2,7 @@
 
 ## Русский
 
-Проект можно адаптировать под любой класс, группу или личное расписание. Сейчас в репозитории лежит пример расписания 8Д (вторая смена).
+Проект можно адаптировать под любой класс, группу или личное расписание. В приложении используется расписание 8Д (вторая смена) с кабинетами из таблицы пользователя. В понедельник первый урок начинается в 14:00; со вторника по пятницу — в 13:30.
 
 ### 1. Измени расписание в приложении
 
@@ -27,7 +27,7 @@
 - **Светлая** — светлая цветовая схема;
 - **Ocean** — тёмная тема с бирюзовым акцентом.
 
-Выбранная тема сохраняется на устройстве. Акцентный цвет Android-виджета синхронизируется с темой приложения. Также в настройках можно выбрать подгруппу, переключить формат времени и скрыть обратный отсчёт.
+Выбранная тема сохраняется на устройстве. Акцентный цвет Android-виджета синхронизируется с темой приложения. В настройках можно одним нажатием выбрать **1 группу** или **2 группу**. Выбор меняет кабинет английского языка (306 для 1 группы, 407 для 2 группы) во вторник, среду и пятницу; этот выбор также отображается в виджете. В среду для информатики выбор группы сохранён, кабинет — 212. Можно также переключить формат времени и скрыть обратный отсчёт. Для физкультуры, географии и практикума по русскому кабинеты в исходной таблице не указаны, поэтому приложение не подставляет выдуманные номера.
 
 ### 4. Название и цвета
 
@@ -47,7 +47,7 @@ APK появится в `app/build/outputs/apk/debug/app-debug.apk`. После 
 
 ## English
 
-You can adapt the project to any class, group, or personal timetable. The repository currently includes a sample schedule for class 8D (afternoon shift).
+You can adapt the project to any class, group, or personal timetable. The app uses the class 8D (afternoon shift) timetable and the room numbers supplied with it. Monday starts at 14:00; Tuesday through Friday start at 13:30.
 
 ### 1. Edit the in-app timetable
 
@@ -61,7 +61,7 @@ Open `app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt` and update `Sched
 
 ### 3. Choose an appearance
 
-Open **Settings → Appearance** in the app. Available themes are iOS Midnight, MD3 Pink, Light, and Ocean. The selected theme is saved on the device and its accent color is applied to the Android widget. You can also change the subgroup, switch between 12/24-hour time, and hide the countdown.
+Open **Settings → Appearance** in the app. Available themes are iOS Midnight, MD3 Pink, Light, and Ocean. The selected theme is saved on the device and its accent color is applied to the Android widget. The subgroup selector switches between group 1 and group 2; this changes the English lesson room (306 for group 1, 407 for group 2) on Tuesday, Wednesday, and Friday, and the selected group is also shown in the widget. The Wednesday ICT lesson is also subgroup-aware and uses room 212. Room numbers for PE, Geography, and the Russian language practical lesson were not present in the supplied timetable, so the app leaves them blank rather than guessing. You can also switch between 12/24-hour time and hide the countdown.
 
 ### 4. Change the app name and colors
 
