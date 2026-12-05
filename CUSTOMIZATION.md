@@ -6,69 +6,44 @@
 
 ### 1. Измени расписание в приложении
 
-Открой файл:
+Открой `app/src/main/assets/index.html`.
 
-`app/src/main/assets/index.html`
-
-Найди массив `times` — это время начала и окончания уроков:
-
-```js
-const times = [
-  ['13:30', '14:10'],
-  ['14:20', '15:00']
-];
-```
-
-Затем измени массив `week`. Каждая строка — один учебный день с названиями предметов в нужном порядке:
-
-```js
-const week = [
-  ['Математика', 'История'], // Понедельник
-  ['Русский язык', 'Физика'], // Вторник
-  // Среда, четверг, пятница
-];
-```
-
-Порядок дней: понедельник, вторник, среда, четверг, пятница. Для каждого дня укажи столько предметов, сколько уроков будет в этот день. Количество пар в `times` должно быть не меньше максимального числа уроков за день.
+- Массив `times` содержит время начала и окончания уроков.
+- Массив `week` содержит названия предметов с понедельника по пятницу.
+- Количество интервалов в `times` должно быть не меньше максимального числа уроков за день.
 
 ### 2. Измени данные виджета Android
 
-Виджет использует отдельный список, потому что он написан на Kotlin. Открой:
+Открой `app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt` и обнови `ScheduleData.week`. Используй `DayOfWeek.MONDAY`, `TUESDAY`, `WEDNESDAY`, `THURSDAY`, `FRIDAY`. Время указывается в формате 24 часа `HH:mm`.
 
-`app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt`
+**Важно:** после редактирования обнови расписание в `index.html` и `ScheduleWidget.kt`, чтобы приложение и виджет показывали одинаковые данные.
 
-В объекте `ScheduleData` найди `week` и поменяй предметы и время. Например:
+### 3. Измени оформление
 
-```kotlin
-DayOfWeek.MONDAY to listOf(
-    l(1, "Математика", "13:30", "14:10"),
-    l(2, "История", "14:20", "15:00")
-)
-```
+В приложении открой вкладку **Настройки → Оформление**. Там доступны темы:
 
-Используй `DayOfWeek.MONDAY`, `TUESDAY`, `WEDNESDAY`, `THURSDAY`, `FRIDAY`. Время указывается в формате 24 часа `HH:mm`.
+- **iOS Midnight** — тёмный интерфейс с голубым акцентом;
+- **MD3 Pink** — тёмная тема с розовым Material 3-подобным акцентом;
+- **Светлая** — светлая цветовая схема;
+- **Ocean** — тёмная тема с бирюзовым акцентом.
 
-**Важно:** после редактирования обнови данные и в `index.html`, и в `ScheduleWidget.kt`, чтобы приложение и виджет показывали одно и то же расписание.
+Выбранная тема сохраняется на устройстве. Акцентный цвет Android-виджета синхронизируется с темой приложения. Также в настройках можно выбрать подгруппу, переключить формат времени и скрыть обратный отсчёт.
 
-### 3. Измени название приложения
+### 4. Название и цвета
 
-Открой `app/src/main/AndroidManifest.xml` и поменяй значение `android:label` у элемента `application`.
-
-### 4. Измени цвета интерфейса
-
-В начале `index.html` находятся CSS-правила с цветами фона, карточек, текста и акцентов. Измени значения цветов в формате HEX.
+- Название приложения: поменяй `android:label` в `app/src/main/AndroidManifest.xml`.
+- Цвета приложения: CSS-переменные в начале `index.html`.
+- Оформление виджета: XML-файлы в `app/src/main/res/layout/widget_schedule.xml` и `app/src/main/res/drawable/widget_*.xml`.
 
 ### 5. Собери APK
 
-В Android Studio открой папку проекта и запусти:
+Требуются Android Studio, Android SDK 35 и JDK 17. Запусти:
 
 ```bash
 gradle assembleDebug
 ```
 
-APK появится в `app/build/outputs/apk/debug/app-debug.apk`.
-
-Также GitHub Actions может собирать APK автоматически после push в ветку `main`.
+APK появится в `app/build/outputs/apk/debug/app-debug.apk`. После push изменений приложения в `main` GitHub Actions автоматически соберёт APK и создаст GitHub Release.
 
 ## English
 
@@ -76,23 +51,24 @@ You can adapt the project to any class, group, or personal timetable. The reposi
 
 ### 1. Edit the in-app timetable
 
-Open `app/src/main/assets/index.html`.
-
-- Edit the `times` array to change lesson start and end times.
-- Edit the `week` array to change subjects for Monday through Friday.
-- Keep the number of time slots large enough for the busiest school day.
+Open `app/src/main/assets/index.html`. The `times` array contains lesson start and end times. The `week` array contains subjects from Monday through Friday. Keep enough time slots for the busiest school day.
 
 ### 2. Edit the Android widget timetable
 
 Open `app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt` and update `ScheduleData.week`. Use `DayOfWeek.MONDAY` through `FRIDAY`; lesson times use the 24-hour `HH:mm` format.
 
-**Important:** update both the HTML timetable and the Kotlin widget data so that the app and widget stay in sync.
+**Important:** update both the HTML timetable and Kotlin widget data so the app and widget stay in sync.
 
-### 3. Change the app name and colors
+### 3. Choose an appearance
+
+Open **Settings → Appearance** in the app. Available themes are iOS Midnight, MD3 Pink, Light, and Ocean. The selected theme is saved on the device and its accent color is applied to the Android widget. You can also change the subgroup, switch between 12/24-hour time, and hide the countdown.
+
+### 4. Change the app name and colors
 
 - App name: edit `android:label` in `app/src/main/AndroidManifest.xml`.
-- UI colors: edit the CSS color values in `index.html`.
+- App colors: edit the CSS variables near the top of `index.html`.
+- Widget appearance: edit `widget_schedule.xml` and the `widget_*.xml` drawables.
 
-### 4. Build
+### 5. Build
 
-Open the project in Android Studio and run `gradle assembleDebug`. The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+Requirements: Android Studio, Android SDK 35 and JDK 17. Run `gradle assembleDebug`. The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions also builds and publishes releases after app changes are pushed to `main`.
