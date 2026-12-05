@@ -112,20 +112,55 @@ function timer(ms){let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.flo
 function getLesson(day,index){const item=week[day]?.[index];if(!item)return null;return item.variants?item.variants[settings.group-1]:item}
 function row(day,index){const lesson=getLesson(day,index),slot=timeSlots[day][index];return '<article class="lesson"><div><div class="lesson-time">'+showTime(slot[0])+'</div><div class="lesson-end">'+showTime(slot[1])+'</div></div><div><div class="lesson-name">'+lesson.name+'</div><div class="lesson-sub">'+(index+1)+'-й урок'+(week[day][index].variants?' · '+settings.group+' группа':'')+'</div></div>'+(lesson.room?'<div class="lesson-room">каб. '+lesson.room+'</div>':'')+'</article>'}
 function renderDayButtons(){$('dayList').innerHTML=dayNames.map((n,i)=>'<button class="day-button '+(selectedDay===i?'active':'')+'" data-day="'+i+'">'+n+'<small>'+dateFor(i).getDate()+'</small></button>').join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=Number(b.dataset.day);renderSchedule()})}
+function findNextLesson(now){
+ const todayIndex=(now.getDay()+6)%7;
+ for(let offset=0;offset<8;offset++){
+  const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);
+  const day=(todayIndex+offset)%7;
+  if(day>4)continue;
+  const slots=timeSlots[day]||[];
+  for(let i=0;i<slots.length;i++){
+   const [sh,sm]=slots[i][0].split(':').map(Number),[eh,em]=slots[i][1].split(':').map(Number);
+   const start=new Date(date.getFullYear(),date.getMonth(),date.getDate(),sh,sm);
+   const end=new Date(date.getFullYear(),date.getMonth(),date.getDate(),eh,em);
+   if(now<end)return {day,index:i,date,start,end,active:now>=start};
+  }
+ }
+ return null;
+}
 function renderSchedule(){
- const now=new Date(),wd=(now.getDay()+6)%7,isToday=page==='today',day=isToday?Math.min(wd,4):selectedDay,lessons=week[day]||[],slots=timeSlots[day]||[];
- let index=isToday?slots.findIndex((slot)=>{const [h,m]=slot[1].split(':').map(Number);return now.getHours()*60+now.getMinutes()<h*60+m}):0;if(index<0)index=lessons.length;
- const nextLesson=getLesson(day,index),slot=slots[index],start=slot?new Date(now.getFullYear(),now.getMonth(),now.getDate(),...slot[0].split(':').map(Number)):null,end=slot?new Date(now.getFullYear(),now.getMonth(),now.getDate(),...slot[1].split(':').map(Number)):null,active=!!nextLesson&&isToday&&now>=start&&now<end,target=active?end:start;
- $('heroBadge').textContent=active?'СЕЙЧАС':nextLesson?'ДАЛЕЕ':'ГОТОВО';$('heroCount').textContent=nextLesson?(index+1)+'-й урок из '+lessons.length:'На сегодня всё';
- $('heroSubject').textContent=isToday?(nextLesson?.name||'Уроков больше нет'):(dayNames[day]+' · '+fmtDate(dateFor(day)));
- $('heroRoom').textContent=isToday?(nextLesson?(nextLesson.room?'каб. '+nextLesson.room:'Кабинет не указан'):'Можно отдыхать'):'Расписание на день';
- $('heroMeta').textContent=isToday?(nextLesson?fullDays[day]+', '+fmtDate(now)+' · '+showTime(slot[0])+'–'+showTime(slot[1])+' · '+slotMinutes(slot)+' мин':'Занятия на сегодня закончились'):fullDays[day]+', '+fmtDate(dateFor(day))+' · '+lessons.length+' уроков';
- $('countLabel').textContent=active?'До конца урока':'До начала урока';$('countdown').textContent=settings.countdown&&target?timer(Math.max(0,target-now)):'';
- $('homeTime').textContent=active?'До '+showTime(slot[1]):nextLesson?'Домой в '+showTime(slots[slots.length-1][1]):'Хорошего дня';
- $('dayTools').hidden=isToday;$('sectionTitle').innerHTML=fullDays[day]+', '+fmtDate(dateFor(day))+' <span class="duration">'+(isToday&&slot?slotMinutes(slot)+' мин':'по звонкам')+'</span>';
- if(!isToday)renderDayButtons();const visible=isToday?lessons.slice(index):lessons;
- $('lessonList').innerHTML=visible.map((_,k)=>row(day,isToday?index+k:k)).join('')||'<div class="empty">'+(isToday?'На сегодня занятий больше нет.':'На этот день уроки пока не добавлены.')+'</div>';
- if(nextLesson){$('previewSubject').textContent=nextLesson.name;$('previewTime').textContent=dayNames[day]+', '+showTime(slot[0])+'–'+showTime(slot[1])}
+ const now=new Date(),isToday=page==='today';
+ if(isToday){
+  const next=findNextLesson(now);
+  const day=next?next.day:0,lessons=week[day]||[],slots=timeSlots[day]||[];
+  const nextLesson=next?getLesson(day,next.index):null;
+  const date=next?.date||dateFor(day);
+  const active=!!next?.active,target=active?next.end:next?.start;
+  const dateLabel=fullDays[day]+', '+fmtDate(date);
+  $('heroBadge').textContent=active?'СЕЙЧАС':nextLesson?'ДАЛЕЕ':'ГОТОВО';
+  $('heroCount').textContent=nextLesson?(next.index+1)+'-й урок из '+lessons.length:'На сегодня всё';
+  $('heroSubject').textContent=nextLesson?.name||'Расписание завершено';
+  $('heroRoom').textContent=nextLesson?(nextLesson.room?'каб. '+nextLesson.room:'Кабинет не указан'):'Хорошего дня';
+  $('heroMeta').textContent=nextLesson?dateLabel+' · '+showTime(slots[next.index][0])+'–'+showTime(slots[next.index][1])+' · '+slotMinutes(slots[next.index])+' мин':'Нет ближайших занятий';
+  $('countLabel').textContent=active?'До конца урока':'До начала следующего урока';
+  $('countdown').textContent=settings.countdown&&target?timer(Math.max(0,target-now)):'';
+  $('homeTime').textContent=nextLesson?'Следующий урок':'Хорошего дня';
+  $('dayTools').hidden=true;
+  $('sectionTitle').innerHTML=(next&&date.toDateString()!==new Date().toDateString()?'Следующий учебный день · ':'')+dateLabel+' <span class="duration">'+(nextLesson?slotMinutes(slots[next.index])+' мин':'—')+'</span>';
+  const visible=next?lessons.slice(next.index):[];
+  $('lessonList').innerHTML=visible.map((_,k)=>row(day,next.index+k)).join('')||'<div class="empty">Ближайших занятий нет.</div>';
+  if(nextLesson){$('previewSubject').textContent=nextLesson.name;$('previewTime').textContent=dayNames[day]+', '+showTime(slots[next.index][0])+'–'+showTime(slots[next.index][1])}
+  return;
+ }
+ const day=selectedDay,lessons=week[day]||[],slots=timeSlots[day]||[],date=dateFor(day);
+ $('heroBadge').textContent='РАСПИСАНИЕ';$('heroCount').textContent=lessons.length+' уроков';
+ $('heroSubject').textContent=dayNames[day]+' · '+fmtDate(date);$('heroRoom').textContent='Расписание на день';
+ $('heroMeta').textContent=fullDays[day]+', '+fmtDate(date)+' · '+lessons.length+' уроков';
+ $('countLabel').textContent='Длительность уроков';$('countdown').textContent='';$('homeTime').textContent='По расписанию';
+ $('dayTools').hidden=false;renderDayButtons();
+ $('sectionTitle').innerHTML=fullDays[day]+', '+fmtDate(date)+' <span class="duration">по звонкам</span>';
+ $('lessonList').innerHTML=lessons.map((_,k)=>row(day,k)).join('')||'<div class="empty">На этот день уроки пока не добавлены.</div>';
+ if(lessons.length){$('previewSubject').textContent=getLesson(day,0).name;$('previewTime').textContent=dayNames[day]+', '+showTime(slots[0][0])+'–'+showTime(slots[0][1])}
 }
 function switchPage(next){page=next;$('schedulePage').style.display=next==='settings'?'none':'block';$('settingsPage').style.display=next==='settings'?'block':'none';$('tabToday').classList.toggle('active',next==='today');$('tabDays').classList.toggle('active',next==='days');$('tabSettings').classList.toggle('active',next==='settings');if(next!=='settings')renderSchedule()}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
