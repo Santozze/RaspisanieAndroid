@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: native-rebuild-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   android:
@@ -47,4 +47,4 @@ jobs:
           name: raspisanie-native-3.0-dev
           path: native/androidApp/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
