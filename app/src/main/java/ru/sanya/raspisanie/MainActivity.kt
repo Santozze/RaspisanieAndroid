@@ -124,6 +124,23 @@ class ScheduleBridge(private val activity: MainActivity) {
     }
 
     @JavascriptInterface
+    fun setCustomTheme(json: String) {
+        val prefs = appContext.getSharedPreferences("schedule_settings", Context.MODE_PRIVATE)
+        if (json.isBlank()) {
+            prefs.edit().remove("custom_theme_json").apply()
+            ScheduleWidget.refresh(appContext)
+            return
+        }
+        try {
+            val colors = org.json.JSONObject(json)
+            val keys = listOf("bg", "surface", "surface2", "text", "muted", "accent")
+            val valid = keys.all { key -> colors.optString(key, "").matches(Regex("#[0-9a-fA-F]{6}")) }
+            if (valid) prefs.edit().putString("custom_theme_json", colors.toString()).apply()
+        } catch (_: Exception) { }
+        ScheduleWidget.refresh(appContext)
+    }
+
+    @JavascriptInterface
     fun setGroup(group: Int) {
         appContext.getSharedPreferences("schedule_settings", Context.MODE_PRIVATE)
             .edit().putInt("group", if (group == 1) 1 else 2).apply()
