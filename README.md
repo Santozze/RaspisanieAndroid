@@ -28,10 +28,16 @@
 - просмотр расписания по учебным дням;
 - отдельная вкладка настроек;
 - темы **iOS Midnight**, **MD3 Pink**, **Светлая** и **Ocean**;
-- выбор подгруппы, 12/24-часового формата и обратного отсчёта;
-- Android-виджет с текущим и следующими уроками;
-- цвет виджета синхронизируется с выбранной темой;
-- автоматическая сборка APK и публикация в GitHub Releases.
+- редактор уроков: добавление, удаление, перестановка, изменение предметов, кабинетов и времени;
+- несколько профилей для разных классов и групп;
+- одинаковое расписание или чередование недель A/B с датой начала;
+- календарные исключения для праздников и дней без занятий;
+- выбор подгруппы, 12/24-часового формата, темы и числа уроков в виджете;
+- импорт и экспорт всех профилей в JSON;
+- три адаптивных размера Android-виджета: компактный, средний и большой;
+- живой обратный отсчёт в виджете и обновление на границе урока;
+- синхронизация темы, профиля и подгруппы с виджетом;
+- автоматическая проверка данных, сборка APK и публикация в GitHub Releases.
 
 ### Скачать готовое приложение
 
@@ -45,13 +51,13 @@
 
 ### Настройка под себя
 
-1. Открой [CUSTOMIZATION.md](CUSTOMIZATION.md).
-2. Измени предметы и время в `app/src/main/assets/index.html`.
-3. Обнови те же данные для Android-виджета в `app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt`.
-4. При необходимости поменяй название приложения, цвета и иконку.
-5. Собери APK.
+1. Открой вкладку **Редактор** в приложении, чтобы менять уроки без кода.
+2. Создавай отдельные профили для классов или групп.
+3. Для чередования расписания включи режим **A/B** и укажи дату начала недели A.
+4. Добавляй праздники и выходные в блоке «Выходные и праздники».
+5. Для переноса данных используй **Настройки → Резервная копия**.
 
-**Важно:** экран приложения и Android-виджет используют отдельные списки расписания. Измени оба файла, чтобы данные совпадали.
+Для ручной настройки открой [CUSTOMIZATION.md](CUSTOMIZATION.md). Единый источник данных — `app/src/main/assets/schedule.json`; он используется и приложением, и Android-виджетом.
 
 ### Сборка
 
@@ -110,10 +116,16 @@ The repository includes a sample timetable for **class 8D, afternoon shift**. It
 - weekday timetable;
 - dedicated settings tab;
 - **iOS Midnight**, **MD3 Pink**, **Light**, and **Ocean** themes;
-- subgroup, 12/24-hour clock, and countdown settings;
-- Android widget with the current and upcoming lessons;
-- widget accent follows the selected app theme;
-- automated APK builds and GitHub Releases publishing.
+- an in-app lesson editor with add, delete, reorder, room, and time editing;
+- multiple timetable profiles for different classes or groups;
+- alternating A/B weeks with a configurable anchor date;
+- calendar exceptions for holidays and non-school days;
+- subgroup, 12/24-hour clock, theme, and widget lesson-count settings;
+- JSON import and export for all profiles;
+- three adaptive Android widget sizes: small, medium, and large;
+- a live widget countdown with refresh at lesson boundaries;
+- shared schedule, profile, subgroup, and theme data between app and widget;
+- automated timetable validation, APK builds, and GitHub Releases publishing.
 
 ### Download APK
 
@@ -121,13 +133,13 @@ Open the **[Latest Release](https://github.com/Santozze/RaspisanieAndroid/releas
 
 ### Customize it
 
-1. Read [CUSTOMIZATION.md](CUSTOMIZATION.md).
-2. Edit subjects and times in `app/src/main/assets/index.html`.
-3. Update the matching data for the Android widget in `app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt`.
-4. Optionally change the app name, colors and launcher icon.
-5. Build your APK.
+1. Use the **Editor** tab to change lessons without editing source code.
+2. Create separate profiles for classes or groups.
+3. Enable **A/B weeks** and choose the anchor date for week A when needed.
+4. Add holidays and non-school days in the editor.
+5. Use **Settings → Backup** to import or export all profiles as JSON.
 
-**Note:** the app screen and Android widget keep their timetable data in separate files. Update both to keep them in sync.
+For manual customization, read [CUSTOMIZATION.md](CUSTOMIZATION.md). The single source of timetable data is `app/src/main/assets/schedule.json`, shared by the app and widget.
 
 ### Build locally
 
