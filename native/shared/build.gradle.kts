@@ -8,7 +8,11 @@ plugins {
 kotlin {
     android {
         namespace = "ru.sanya.raspisanie.shared"
-        compileSdk = 36
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
         minSdk = 26
         androidResources {
             enable = true
