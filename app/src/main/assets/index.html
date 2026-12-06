@@ -36,7 +36,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 @media(max-width:390px){.app{padding-left:12px;padding-right:12px}.hero{padding:21px 17px}.lesson{grid-template-columns:74px minmax(0,1fr) auto;gap:7px;padding:12px 9px 12px 11px}.lesson-name{font-size:14px}.lesson-room{font-size:10px;padding:6px 7px}.day-tools{gap:5px}.arrow{width:34px;flex-basis:34px}.theme-grid{grid-template-columns:1fr}}
 </style></head>
 <body data-theme="ios"><div class="app">
-<header><div class="brand">Расписание</div><button class="pill" id="groupButton">Подгруппа 2</button></header>
+<header><div class="brand">Расписание</div><span class="pill" id="profileLabel">8Д</span><button class="pill" id="groupButton">Подгруппа 2</button></header>
 <section class="hero"><div class="hero-top"><span class="badge" id="heroBadge">ДАЛЕЕ</span><span class="lesson-count muted" id="heroCount">1-й урок из 6</span></div><h2 id="heroSubject">Загрузка…</h2><div class="room" id="heroRoom">каб. 212</div><div class="hero-meta" id="heroMeta">Пн · 13:30–14:10 · уроки по 40 мин</div><div class="countdown-row"><div><div class="countdown-label" id="countLabel">До начала урока</div><div class="countdown" id="countdown">--:--:--</div></div><div class="home-time" id="homeTime">Расписание</div></div></section>
 <nav class="tabs"><button id="tabToday" class="active">Ближайшие</button><button id="tabDays">По дням</button><button id="tabSettings">Настройки</button><button id="tabEditor">Редактор</button></nav>
 <main id="schedulePage"><div class="day-tools" id="dayTools" hidden><button class="arrow" id="prevDay">‹</button><div class="day-list" id="dayList"></div><button class="arrow" id="nextDay">›</button></div><div class="section-title" id="sectionTitle">понедельник, 7 декабря <span class="duration">40 мин</span></div><div class="lesson-list" id="lessonList"></div><div class="note">Расписание демонстрационное. Замени предметы, время и кабинеты под свой класс — инструкция находится в репозитории.</div></main>
@@ -58,7 +58,16 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 <section class="settings-card"><h3 class="settings-title">О приложении</h3><div class="setting-row"><div class="setting-copy"><div class="setting-label">Расписание</div><div class="setting-help">Открытый проект · версия 1.1</div></div></div><div class="setting-row"><div class="setting-copy"><div class="setting-label">Исходный код</div><div class="setting-help">Можно изменить под свой класс</div></div><button class="pill" id="repoButton">GitHub ↗</button></div></section>
 </main>
 <main class="editor-page" id="editorPage">
- <p class="settings-intro">Изменяй предметы, кабинеты и время звонков. Изменения применятся к приложению и виджету после сохранения.</p>
+ <p class="settings-intro">Изменяй предметы, кабинеты и время звонков. Изменения применятся к приложению и виджету после сохранения.</p> <section class="settings-card">
+  <h3 class="settings-title">Профили расписания</h3>
+  <p class="settings-caption">Храни несколько классов или групп на одном устройстве.</p>
+  <div class="setting-row"><div class="setting-copy"><div class="setting-label">Активный профиль</div><div class="setting-help">Он будет показан в приложении и виджете</div></div><select class="setting-select" id="editorProfileSelect"></select></div>
+  <div class="editor-fields">
+   <div class="editor-field"><label>Название класса или группы</label><input id="editorProfileName" maxlength="30"></div>
+   <div class="editor-field"><label>Смена / описание</label><input id="editorProfileShift" maxlength="30"></div>
+  </div>
+  <div class="editor-button-row"><button class="editor-action" id="addEditorProfile">+ Создать профиль</button><button class="editor-action danger" id="deleteEditorProfile">Удалить профиль</button></div>
+ </section>
  <section class="settings-card">
   <div class="setting-row"><div class="setting-copy"><div class="setting-label">День недели</div><div class="setting-help">Выбери день, который нужно изменить</div></div>
    <select class="setting-select" id="editorDaySelect"><option value="MONDAY">Понедельник</option><option value="TUESDAY">Вторник</option><option value="WEDNESDAY">Среда</option><option value="THURSDAY">Четверг</option><option value="FRIDAY">Пятница</option></select>
@@ -89,6 +98,7 @@ function activeScheduleProfile(){
 }
 function rebuildScheduleArrays(){
  const profile=activeScheduleProfile();
+ if($('profileLabel'))$('profileLabel').textContent=profile?profile.name:'Расписание';
  const source=profile&&profile.weeks&&profile.weeks.A?profile.weeks.A:{};
  timeSlots=dayKeys.map(key=>(source[key]||[]).map(item=>[item.start,item.end]));
  week=dayKeys.map(key=>(source[key]||[]).map(item=>{
@@ -189,6 +199,10 @@ function renderEditor(){
  if(!editorDraft)editorDraft=cloneSchedule(scheduleStore);
  const profile=getEditorProfile();
  if(!profile){$('editorLessons').innerHTML='<div class="editor-empty">Сначала создай профиль расписания.</div>';return}
+ $('editorProfileSelect').innerHTML=editorDraft.profiles.map(p=>'<option value="'+escapeEditorValue(p.id)+'">'+escapeEditorValue(p.name)+'</option>').join('');
+ $('editorProfileSelect').value=editorDraft.activeProfileId;
+ $('editorProfileName').value=profile.name||'';
+ $('editorProfileShift').value=profile.shift||'';
  const lessons=editorDayLessons();
  $('editorDaySelect').value=dayKeys[editorDayIndex];
  if(!lessons.length){$('editorLessons').innerHTML='<div class="editor-empty">В этот день пока нет уроков. Нажми «Добавить урок».</div>';return}
@@ -209,6 +223,11 @@ function renderEditor(){
  }).join('');
 }
 function collectEditorDay(){
+ const currentProfile=getEditorProfile();
+ if(currentProfile){
+  currentProfile.name=$('editorProfileName').value.trim();
+  currentProfile.shift=$('editorProfileShift').value.trim();
+ }
  const lessons=editorDayLessons();
  document.querySelectorAll('#editorLessons .editor-lesson-card').forEach(card=>{
   const index=Number(card.dataset.index),lesson=lessons[index];
@@ -292,6 +311,37 @@ function saveEditorSchedule(){
  editorDraft=cloneSchedule(scheduleStore);
  renderEditor();renderSchedule();
 }
+$('editorProfileSelect').onchange=()=>{
+ collectEditorDay();
+ editorDraft.activeProfileId=$('editorProfileSelect').value;
+ editorDayIndex=0;
+ renderEditor();
+ showEditorMessage('Выбран профиль '+getEditorProfile().name+'. Нажми «Сохранить», чтобы применить его.','ok');
+};
+$('addEditorProfile').onclick=()=>{
+ collectEditorDay();
+ const current=getEditorProfile();
+ if(!current)return;
+ const copy=cloneSchedule(current);
+ copy.id='profile-'+Date.now()+'-'+Math.floor(Math.random()*10000);
+ copy.name='Новый профиль';
+ editorDraft.profiles.push(copy);
+ editorDraft.activeProfileId=copy.id;
+ editorDayIndex=0;
+ renderEditor();
+ $('editorProfileName').focus();
+ showEditorMessage('Создан профиль-копия. Измени название и сохрани.','ok');
+};
+$('deleteEditorProfile').onclick=()=>{
+ collectEditorDay();
+ if(editorDraft.profiles.length<=1){showEditorMessage('Нельзя удалить последний профиль.','error');return}
+ const current=getEditorProfile();
+ editorDraft.profiles=editorDraft.profiles.filter(p=>p.id!==current.id);
+ editorDraft.activeProfileId=editorDraft.profiles[0].id;
+ editorDayIndex=0;
+ renderEditor();
+ showEditorMessage('Профиль удалён из черновика. Нажми «Сохранить», чтобы применить.','ok');
+};
 $('editorDaySelect').onchange=()=>{
  collectEditorDay();
  const value=$('editorDaySelect').value,index=dayKeys.indexOf(value);
