@@ -160,7 +160,7 @@ button:active{transform:scale(.965)}
 /* Branded selectors and time picker sheets */
 .custom-select-wrap{position:relative;display:block;width:clamp(128px,42%,205px);min-width:0;max-width:60%;flex:0 1 auto}
 .custom-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-.custom-select-trigger .custom-select-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.custom-select-trigger{background-image:none!important;appearance:none;-webkit-appearance:none}.custom-select-trigger .custom-select-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .custom-select-trigger .custom-select-arrow{font-size:17px;color:var(--accent);line-height:1;flex:0 0 auto;transition:transform .2s}
 .custom-select-trigger[aria-expanded=true] .custom-select-arrow{transform:rotate(180deg)}
 .native-select-source{display:none!important}
@@ -469,7 +469,7 @@ function row(day,index,sourceLessons,sourceSlots){
  const list=sourceLessons||week[day]||[],slots=sourceSlots||timeSlots[day]||[];
  const lesson=getLesson(day,index,list),slot=slots[index];
  if(!lesson||!slot)return '';
- return '<article class="lesson"><div><div class="lesson-time">'+showTime(slot[0])+'</div><div class="lesson-end">'+showTime(slot[1])+'</div></div><div><div class="lesson-name">'+lesson.name+'</div><div class="lesson-sub">'+(index+1)+'-й урок'+(list[index].variants?' · '+settings.group+' группа':'')+'</div></div>'+(lesson.room?'<div class="lesson-room">каб. '+lesson.room+'</div>':'')+'</article>';
+ return '<article class="lesson" style="--item-index:'+index+'"><div><div class="lesson-time">'+showTime(slot[0])+'</div><div class="lesson-end">'+showTime(slot[1])+'</div></div><div><div class="lesson-name">'+lesson.name+'</div><div class="lesson-sub">'+(index+1)+'-й урок'+(list[index].variants?' · '+settings.group+' группа':'')+'</div></div>'+(lesson.room?'<div class="lesson-room">каб. '+lesson.room+'</div>':'')+'</article>';
 }
 function renderDayButtons(){$('dayList').innerHTML=dayNames.map((n,i)=>'<button class="day-button '+(selectedDay===i?'active':'')+'" data-day="'+i+'">'+n+'<small>'+dateFor(i).getDate()+'</small></button>').join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=Number(b.dataset.day);renderSchedule()})}
 function findNextLesson(now){
@@ -587,7 +587,7 @@ function renderEditor(){
  $('exitEditorException').style.display=editorExceptionDateMode?'inline-block':'none';
  const lessons=editorDayLessons();
  renderEditorExceptions();
- if(!lessons.length){$('editorLessons').innerHTML='<div class="editor-empty">В этот день пока нет уроков. Нажми «Добавить урок».</div>';return}
+ if(!lessons.length){$('editorLessons').innerHTML='<div class="editor-empty">В этот день пока нет уроков. Нажми «Добавить урок».</div>';syncCustomSelects();return}
  $('editorLessons').innerHTML=lessons.map((lesson,index)=>{
   const groups=lesson.groups||null;
   let commonFields='';
@@ -929,6 +929,7 @@ window.onerror=function(message,source,line){$('heroSubject').textContent='Ош�
 if(selectedCustomTheme())setCustomColorInputs(selectedCustomTheme().colors);renderCustomThemeList();enhanceSelects();updateDatePickerButtons();applySettings();
 updateProfileIdentity();
 try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme==='custom'?'ios':settings.theme);ScheduleAndroid.setCustomTheme(settings.theme==='custom'&&selectedCustomTheme()?JSON.stringify(selectedCustomTheme().colors):'');ScheduleAndroid.setGroup(settings.group)}}catch(e){}
+animatePage($('schedulePage'));
 renderSchedule();
 setTimeout(()=>{$('startupSplash')?.classList.add('done')},1250);
 setTimeout(()=>{$('startupSplash')?.remove()},1800);
