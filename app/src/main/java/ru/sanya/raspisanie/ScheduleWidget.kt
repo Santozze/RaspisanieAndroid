@@ -86,12 +86,16 @@ class ScheduleWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_group, "Подгруппа $group")
                 views.setTextViewText(R.id.widget_later_title, "ПОТОМ")
 
-                val rowIds = (1..7).map { index ->
+                val rowIds = (1..7).mapNotNull { index ->
                     val timeId = context.resources.getIdentifier("widget_next${index}_time", "id", context.packageName)
                     val nameId = context.resources.getIdentifier("widget_next${index}_name", "id", context.packageName)
                     val roomId = context.resources.getIdentifier("widget_next${index}_room", "id", context.packageName)
                     val containerId = context.resources.getIdentifier("widget_next_row${index}", "id", context.packageName)
-                    listOf(timeId, nameId, roomId, containerId)
+                    if (timeId == 0 || nameId == 0 || roomId == 0 || containerId == 0) {
+                        null
+                    } else {
+                        listOf(timeId, nameId, roomId, containerId)
+                    }
                 }
                 rowIds.forEachIndexed { index, row ->
                     val lesson = upcoming.getOrNull(index)
@@ -103,7 +107,7 @@ class ScheduleWidget : AppWidgetProvider() {
                         views.setViewVisibility(row[2], if (lesson.room == null) View.GONE else View.VISIBLE)
                         views.setTextViewText(row[0], lesson.start.toString())
                         views.setTextViewText(row[1], lesson.name)
-                        lesson.room?.let { views.setTextViewText(row[2], it) }
+                        if (lesson.room != null) views.setTextViewText(row[2], lesson.room)
                     }
                 }
 
@@ -111,12 +115,12 @@ class ScheduleWidget : AppWidgetProvider() {
                 views.setTextColor(R.id.widget_subject, Color.WHITE)
                 views.setTextColor(R.id.widget_room, accent)
                 views.setTextColor(R.id.widget_later_title, accent)
-                (1..7).flatMap { i -> listOf("widget_next${i}_time", "widget_next${i}_name", "widget_next${i}_room") }.mapNotNull { context.resources.getIdentifier(it, "id", context.packageName).takeIf { id -> id != 0 } }.forEach {
-                    views.setTextColor(it, accent)
-                }
-                (1..7).mapNotNull { i -> context.resources.getIdentifier("widget_next${i}_room", "id", context.packageName).takeIf { id -> id != 0 } }.forEach {
-                    views.setTextColor(it, accent)
-                }
+                (1..7).mapNotNull { i ->
+                    context.resources.getIdentifier("widget_next${i}_time", "id", context.packageName).takeIf { it != 0 }
+                }.forEach { views.setTextColor(it, accent) }
+                (1..7).mapNotNull { i ->
+                    context.resources.getIdentifier("widget_next${i}_room", "id", context.packageName).takeIf { it != 0 }
+                }.forEach { views.setTextColor(it, accent) }
 
                 val launch = Intent(context, MainActivity::class.java)
                 val pending = PendingIntent.getActivity(
