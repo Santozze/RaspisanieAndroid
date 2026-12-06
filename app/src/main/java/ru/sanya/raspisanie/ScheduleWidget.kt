@@ -1,5 +1,6 @@
 package ru.sanya.raspisanie
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -8,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.view.View
+import android.os.SystemClock
 import android.widget.RemoteViews
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -20,6 +22,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 class ScheduleWidget : AppWidgetProvider() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_REFRESH_WIDGET) {
+            refresh(context)
+            return
+        }
+        super.onReceive(context, intent)
+    }
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         updateWidgets(context, manager, ids)
     }
@@ -34,6 +44,21 @@ class ScheduleWidget : AppWidgetProvider() {
     }
 
     companion object {
+        private const val ACTION_REFRESH_WIDGET = "ru.sanya.raspisanie.action.REFRESH_WIDGET"
+
+        private fun scheduleRefreshAt(context: Context, appWidgetId: Int, secondsUntilBoundary: Long) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val intent = Intent(context, ScheduleWidget::class.java).setAction(ACTION_REFRESH_WIDGET)
+            val pending = PendingIntent.getBroadcast(
+                context, appWidgetId, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            alarmManager.cancel(pending)
+            if (secondsUntilBoundary <= 0L) return
+            val triggerAt = SystemClock.elapsedRealtime() + secondsUntilBoundary * 1000L + 1500L
+            alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pending)
+        }
+
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, ScheduleWidget::class.java))
