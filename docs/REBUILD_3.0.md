@@ -68,6 +68,26 @@ Raspisanie/
 11. Android-виджеты трёх размеров, выбор профиля/подгруппы и синхронизация темы.
 12. Резервное копирование и восстановление.
 
+## Зафиксированная карта текущего хранения (2.2.0)
+
+Перед реализацией мигратора учитываем реальные точки хранения из текущего кода:
+
+- WebView DOM storage / `localStorage`:
+  - `raspisanie-schedule-json` — JSON расписания и профилей;
+  - `raspisanie-custom-themes` — коллекция пользовательских тем;
+  - `raspisanie-selected-custom-theme` — выбранная пользовательская тема;
+  - `raspisanie-settings` — настройки интерфейса;
+  - `raspisanie-personal-profile` — имя, фамилия и никнейм.
+- Android `SharedPreferences("schedule_settings")`, которыми управляет `ScheduleBridge`:
+  - `theme`;
+  - `custom_theme_json`;
+  - `group`;
+  - `widget_lesson_count`.
+- Android `ScheduleData` — источник/хранилище JSON расписания, доступное WebView через `getScheduleJson()` и `saveScheduleJson()`; при проектировании миграции нужно проверить реализацию этого класса и поведение при конфликте между JSON в DOM storage и нативном хранилище.
+- Исходный пример данных — `app/src/main/assets/schedule.json`; текущая схема имеет `schemaVersion: 1`, профили, недели A/B, дни, уроки и данные подгрупп.
+
+При миграции нельзя предполагать, что все значения находятся в одном месте: приоритет источников и разрешение конфликтов должны быть описаны в коде и покрыты тестами до первого запуска мигратора.
+
 ## Миграция данных
 
 - Перед миграцией создать резервную копию старых SharedPreferences и WebView localStorage.
