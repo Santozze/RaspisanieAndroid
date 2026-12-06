@@ -4,17 +4,17 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:padding="7dp"
+    android:padding="13dp"
     android:background="@drawable/widget_background">
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:layout_marginEnd="7dp"
+        android:layout_marginEnd="8dp"
         android:orientation="vertical"
         android:gravity="center_vertical"
-        android:padding="12dp"
+        android:padding="10dp"
         android:background="@drawable/widget_current_background">
 
         <LinearLayout
@@ -46,7 +46,7 @@
         <TextView android:id="@+id/widget_later_title" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="ПОТОМ" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.08"/>
         <LinearLayout android:id="@+id/widget_next_row1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal"
-            android:gravity="center_vertical" android:background="@drawable/widget_row_background" android:paddingHorizontal="8dp" android:layout_marginTop="5dp">
+            android:gravity="center_vertical" android:background="@drawable/widget_row_background" android:paddingHorizontal="7dp" android:layout_marginTop="5dp">
             <TextView android:id="@+id/widget_next1_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="08:50" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp"/>
             <TextView android:id="@+id/widget_next1_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="7dp" android:text="ОБЗР" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/>
             <TextView android:id="@+id/widget_next1_room" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="212" android:textColor="#FFB1CC" android:textSize="9sp" android:textStyle="bold" android:background="@drawable/widget_tag_background" android:paddingHorizontal="7dp" android:paddingVertical="5dp"/>
