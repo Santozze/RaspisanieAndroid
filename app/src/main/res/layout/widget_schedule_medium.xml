@@ -34,6 +34,9 @@
         <TextView android:id="@+id/widget_room" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="4dp" android:text="каб. 212" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="12sp"
             android:background="@drawable/widget_tag_background" android:paddingHorizontal="9dp" android:paddingVertical="5dp"/>
+        <Chronometer android:id="@+id/widget_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:countDown="true" android:format="%s"
+            android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="16sp" android:visibility="gone"/>
         <TextView android:id="@+id/widget_dayline" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="Ср · 08:00–08:40" android:textColor="#D0C7D0" android:textSize="10sp"
             android:maxLines="2" android:ellipsize="end"/>
