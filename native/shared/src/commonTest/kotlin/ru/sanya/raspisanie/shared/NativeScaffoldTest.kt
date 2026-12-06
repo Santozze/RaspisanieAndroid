@@ -1,11 +1,11 @@
 package ru.sanya.raspisanie.shared
 
 import kotlin.test.Test
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 class NativeScaffoldTest {
     @Test
-    fun nativeScaffoldModuleIsPresent() {
-        assertTrue(App::class.simpleName == "App")
+    fun appBrandIsDefined() {
+        assertEquals("Расписание", APP_BRAND)
     }
 }
