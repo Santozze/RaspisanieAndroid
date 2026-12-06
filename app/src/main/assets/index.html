@@ -75,6 +75,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
   <div class="editor-button-row"><button class="editor-action" id="addEditorProfile">+ Создать профиль</button><button class="editor-action danger" id="deleteEditorProfile">Удалить профиль</button></div>
  </section>
  <section class="settings-card">
+  <div class="setting-row"><div class="setting-copy"><div class="setting-label">Тип недели</div><div class="setting-help">Одинаковое расписание или чередование A/B</div></div><select class="setting-select" id="editorWeekMode"><option value="same">Одинаковая</option><option value="alternate">Чередование A/B</option></select></div>
+  <div class="setting-row"><div class="setting-copy"><div class="setting-label">Неделя A начинается</div><div class="setting-help">Дата понедельника для отсчёта A/B</div></div><input class="setting-select" type="date" id="editorAnchorDate"></div>
+  <div class="setting-row"><div class="setting-copy"><div class="setting-label">Редактируемая неделя</div><div class="setting-help">Можно задать два разных расписания</div></div><select class="setting-select" id="editorWeekSelect"><option value="A">Неделя A</option><option value="B">Неделя B</option></select></div>
   <div class="setting-row"><div class="setting-copy"><div class="setting-label">День недели</div><div class="setting-help">Выбери день, который нужно изменить</div></div>
    <select class="setting-select" id="editorDaySelect"><option value="MONDAY">Понедельник</option><option value="TUESDAY">Вторник</option><option value="WEDNESDAY">Среда</option><option value="THURSDAY">Четверг</option><option value="FRIDAY">Пятница</option></select>
   </div>
@@ -85,6 +88,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
    <button class="primary-button" id="saveEditorSchedule">Сохранить</button>
    <button class="editor-action" id="cancelEditorChanges">Отменить изменения</button>
   </div>
+ </section>
+ <section class="settings-card">
+  <h3 class="settings-title">Выходные и праздники</h3>
+  <p class="settings-caption">Для выбранного профиля можно отметить даты без занятий. Главный экран и виджет пропустят эти дни.</p>
+  <div class="editor-fields"><div class="editor-field"><label>Дата</label><input type="date" id="editorExceptionDate"></div><div class="editor-field"><label>Причина</label><input id="editorExceptionNote" maxlength="50" placeholder="Например, праздник"></div></div>
+  <button class="primary-button" id="addNoSchoolException">Добавить день без занятий</button>
+  <div id="editorExceptions"></div>
  </section>
  <section class="settings-card"><h3 class="settings-title">Проверка расписания</h3><p class="settings-caption">Перед сохранением проверяются названия уроков, формат времени, порядок звонков и пересечения.</p></section>
 </main></div><div class="toast" id="toast"></div>
