@@ -97,6 +97,7 @@ jobs:
               ids = [node.attrib[android_id].split("/")[-1] for node in root.iter() if android_id in node.attrib]
               assert len(ids) == len(set(ids)), f"{label} widget has duplicate view IDs"
               assert "widget_root" in ids and "widget_subject" in ids and "widget_status" in ids, f"{label} widget lacks core card fields"
+              assert "widget_countdown" in ids, f"{label} widget lacks live countdown"
               for index in range(1, capacity + 1):
                   for suffix in ("row" + str(index), str(index) + "_time", str(index) + "_name", str(index) + "_room"):
                       expected = "widget_next_" + suffix if suffix.startswith("row") else "widget_next" + suffix
