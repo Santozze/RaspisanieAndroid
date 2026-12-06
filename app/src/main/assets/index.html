@@ -34,13 +34,164 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .editor-page{display:none}.editor-lesson-card{background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:13px;margin:10px 0}.editor-lesson-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.editor-lesson-number{font-weight:900;color:var(--accent);font-size:13px}.editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.editor-field{display:flex;flex-direction:column;gap:5px;min-width:0}.editor-field label{font-size:11px;color:var(--muted);font-weight:750}.editor-field input{width:100%;min-width:0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px;font:inherit;font-size:13px}.editor-group{border-top:1px solid #ffffff12;margin-top:11px;padding-top:10px}.editor-group-title{font-size:12px;color:var(--accent);font-weight:900;margin-bottom:8px}.editor-actions{display:flex;gap:6px;align-items:center}.editor-action{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:850}.editor-action.danger{color:#ff879d}.editor-button-row{display:flex;gap:8px;margin-top:12px}.editor-button-row .primary-button{margin-top:0}.editor-message{display:none;border-radius:13px;padding:11px;margin:10px 0;font-size:12px;line-height:1.45;white-space:pre-line}.editor-message.error{display:block;background:#622e3b;color:#ffe5ec}.editor-message.ok{display:block;background:var(--soft);color:var(--accent)}.backup-message{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}.editor-empty{padding:18px;border:1px dashed var(--line);border-radius:15px;text-align:center;color:var(--muted);font-size:13px}@media(max-width:390px){.editor-fields{grid-template-columns:1fr}.editor-actions{flex-wrap:wrap}.tabs button{font-size:12px;padding:10px 2px}}
 .primary-button{border:0;border-radius:15px;background:var(--accent);color:var(--bg);padding:12px 16px;font-size:14px;font-weight:900;width:100%;margin-top:10px}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--surface3);color:var(--text);border:1px solid var(--line);padding:10px 15px;border-radius:14px;font-size:13px;font-weight:750;transition:.2s;z-index:5;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:390px){.app{padding-left:12px;padding-right:12px}.hero{padding:21px 17px}.lesson{grid-template-columns:74px minmax(0,1fr) auto;gap:7px;padding:12px 9px 12px 11px}.lesson-name{font-size:14px}.lesson-room{font-size:10px;padding:6px 7px}.day-tools{gap:5px}.arrow{width:34px;flex-basis:34px}.theme-grid{grid-template-columns:1fr}}
+ 
+/* ===== RASPISANIE · native-feel interface layer ===== */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-spring:cubic-bezier(.2,.8,.2,1.15);--radius-xl:30px}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden;background:var(--bg);transition:background .35s ease,color .25s ease}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 92% 3%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 36%),radial-gradient(ellipse at 0% 50%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 34%)}
+button,input,select{ -webkit-tap-highlight-color:transparent}
+button{transition:transform .22s var(--ease-out),background .25s ease,border-color .25s ease,box-shadow .25s ease,color .25s ease}
+button:active{transform:scale(.965)}
+.app{width:min(100%,680px);padding:calc(18px + env(safe-area-inset-top)) 18px calc(38px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 2px 25px}
+.brand-lockup{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:38px;height:38px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:8px;border-radius:13px;background:var(--soft);border:1px solid var(--line);box-shadow:0 7px 22px color-mix(in srgb,var(--accent) 14%,transparent);transform:rotate(-5deg)}
+.brand-mark span{border-radius:4px;background:var(--accent)}
+.brand-mark span:nth-child(2){opacity:.58}.brand-mark span:nth-child(3){opacity:.78}.brand-mark span:nth-child(4){opacity:.34}
+.brand{font-size:21px;line-height:1;font-weight:950;letter-spacing:-.7px}
+.brand-caption{font-size:8px;letter-spacing:1.55px;color:var(--muted);font-weight:900;margin-top:5px}
+.profile-chip{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:linear-gradient(145deg,var(--surface2),var(--surface));border-radius:18px;padding:6px 10px 6px 6px;box-shadow:0 7px 22px #0002;min-width:0}
+.profile-avatar{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:12px;background:var(--accent);color:var(--bg);font-size:13px;font-weight:950}
+.profile-chip-copy{display:grid;text-align:left;gap:1px;min-width:0}
+.profile-chip-copy strong{font-size:13px;line-height:1.1;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-chip-copy small{font-size:10px;color:var(--muted);font-weight:750}
+.profile-chevron{font-size:21px;color:var(--muted);line-height:1;margin-left:1px}
+.schedule-page{display:block}
+.welcome-block{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:84px;margin:2px 4px 17px;overflow:hidden}
+.welcome-kicker,.settings-overline{font-size:9px;letter-spacing:1.65px;color:var(--accent);font-weight:950}
+.welcome-block h1{font-size:clamp(27px,7vw,35px);line-height:1.05;letter-spacing:-1.25px;margin:7px 0 5px;font-weight:950}
+.welcome-block p{margin:0;color:var(--muted);font-size:13px;font-weight:600}
+.welcome-spark{font-size:52px;color:var(--accent);opacity:.2;transform:rotate(12deg);text-shadow:0 0 30px var(--accent);animation:sparkFloat 4.5s ease-in-out infinite}
+@keyframes sparkFloat{0%,100%{transform:translateY(0) rotate(12deg);opacity:.17}50%{transform:translateY(-7px) rotate(26deg);opacity:.34}}
+.home-switch{display:flex;gap:5px;width:max-content;max-width:100%;padding:5px;margin:0 0 15px;background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:15px}
+.home-switch button{min-width:118px;border:0;border-radius:11px;padding:10px 15px;background:transparent;color:var(--muted);font-size:12px;font-weight:900}
+.home-switch button.active{background:var(--surface3);color:var(--text);box-shadow:inset 0 0 0 1px var(--line),0 3px 10px #0002}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:25px 23px 22px;border-radius:28px;background:linear-gradient(145deg,color-mix(in srgb,var(--surface2) 94%,var(--accent) 6%),var(--surface) 72%);border:1px solid var(--line);box-shadow:0 18px 48px #0003,inset 0 1px 0 #ffffff0b;margin-bottom:20px;transition:background .35s,border-color .35s}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--accent) 7%,transparent) 100%)}
+.hero-top{position:relative;z-index:1}.badge{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:10px}
+.hero h2{position:relative;z-index:1;font-size:clamp(30px,8vw,42px);line-height:1.04;letter-spacing:-1.3px;margin:22px 0 8px;max-width:95%}
+.room,.hero-meta,.countdown-row{position:relative;z-index:1}
+.hero-orbit{position:absolute;width:175px;height:175px;border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);border-radius:50%;right:-68px;top:-60px;z-index:0;box-shadow:0 0 0 18px color-mix(in srgb,var(--accent) 4%,transparent),0 0 0 40px color-mix(in srgb,var(--accent) 3%,transparent);pointer-events:none}
+.countdown{letter-spacing:-2px;text-shadow:0 0 25px color-mix(in srgb,var(--accent) 16%,transparent)}
+.day-tools{margin:17px 0 20px}
+.day-list{gap:7px}
+.day-button{border:1px solid transparent;transition:transform .2s var(--ease-out),background .2s,color .2s}
+.day-button:active{transform:scale(.93)}
+.day-button.active{border-color:var(--line);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 10%,transparent)}
+.section-title{font-size:16px;margin:0 3px 13px}
+.lesson-list{gap:9px}
+.lesson{position:relative;overflow:hidden;grid-template-columns:76px minmax(0,1fr) auto;gap:11px;min-height:82px;padding:14px 14px 14px 15px;border:1px solid color-mix(in srgb,var(--line) 42%,transparent);border-left:4px solid var(--accent);border-radius:19px;background:linear-gradient(120deg,var(--surface),color-mix(in srgb,var(--surface) 92%,var(--surface2)));box-shadow:0 6px 18px #00012;transition:transform .2s var(--ease-out),border-color .25s,background .25s,box-shadow .25s}
+.lesson:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 18%,#ffffff08 48%,transparent 78%);transform:translateX(-120%);pointer-events:none}
+.lesson:active{transform:scale(.988);box-shadow:0 2px 8px #0002}
+.lesson-time{font-size:14px;letter-spacing:-.2px}.lesson-name{font-size:15px}.lesson-room{border:1px solid var(--line);border-radius:10px}
+.lesson:nth-child(5n+1){border-left-color:var(--accent)}.lesson:nth-child(5n+2){border-left-color:color-mix(in srgb,var(--accent) 68%,#9b8cff)}.lesson:nth-child(5n+3){border-left-color:color-mix(in srgb,var(--accent) 70%,#45c8c0)}.lesson:nth-child(5n+4){border-left-color:color-mix(in srgb,var(--accent) 68%,#f2b66e)}
+.note{margin:19px 4px 0;opacity:.72}
+.profile-page{display:none;animation:screenIn .42s var(--ease-out) both}
+.profile-page-top{display:flex;align-items:center;gap:12px;margin:1px 2px 20px;min-height:42px}
+.back-button{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:13px;padding:8px 12px 8px 8px;font-size:12px;font-weight:900}
+.back-button span{font-size:24px;line-height:15px}
+.profile-page-title{font-size:18px;font-weight:950;letter-spacing:-.4px}
+.profile-top-spacer{flex:1}
+.profile-identity-card{position:relative;display:flex;align-items:center;gap:14px;overflow:hidden;padding:20px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(135deg,var(--surface2),var(--surface));box-shadow:0 15px 35px #0002;margin-bottom:13px}
+.profile-identity-card:after{content:"";position:absolute;width:145px;height:145px;border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);border-radius:50%;right:-70px;top:-68px;box-shadow:0 0 0 16px color-mix(in srgb,var(--accent) 4%,transparent)}
+.profile-identity-avatar{width:58px;height:58px;display:grid;place-items:center;flex:0 0 58px;border-radius:20px;background:var(--accent);color:var(--bg);font-size:21px;font-weight:950;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 25%,transparent)}
+.profile-identity-copy{min-width:0;flex:1;z-index:1}
+.profile-identity-label{font-size:8px;letter-spacing:1.45px;color:var(--accent);font-weight:950}
+.profile-identity-copy h2{font-size:20px;line-height:1.1;letter-spacing:-.5px;margin:6px 0 4px;overflow-wrap:anywhere}
+.profile-identity-copy p{font-size:11px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.profile-class-badge{align-self:flex-start;z-index:1;padding:7px 9px;border-radius:10px;background:var(--soft);color:var(--accent);border:1px solid var(--line);font-size:11px;font-weight:950;white-space:nowrap}
+.profile-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 1px 14px}
+.profile-section-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:var(--soft);color:var(--accent);font-size:16px}
+.profile-section-heading .settings-title{margin:5px 0 0}
+.profile-settings-title{font-size:24px;letter-spacing:-.8px;font-weight:950;margin:5px 0 0}
+.personal-card{padding:18px}
+.profile-name-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profile-name-fields .full-field{grid-column:1/-1}
+.editor-field input,.setting-select,.custom-theme-tools input{border:1px solid var(--line);background:var(--surface2);border-radius:13px;padding:12px 13px;color:var(--text);transition:border-color .2s,box-shadow .2s,background .2s}
+.editor-field input:focus,.setting-select:focus,.custom-theme-tools input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.editor-field input::placeholder,.custom-theme-tools input::placeholder{color:var(--muted);opacity:.72}
+.profile-save-button{margin-top:15px}
+.profile-menu-card{display:flex;align-items:center;gap:14px;padding:16px 17px;margin:12px 0 22px;border:1px solid var(--line);border-radius:21px;background:var(--surface);box-shadow:0 8px 22px #0002}
+.profile-menu-copy{display:grid;gap:5px;flex:1;min-width:0}
+.profile-menu-copy strong{font-size:19px;font-weight:950}
+.profile-menu-copy span{font-size:11px;line-height:1.4;color:var(--muted)}
+.profile-menu-action{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--soft);color:var(--accent);border-radius:13px;padding:11px 12px;font-size:11px;font-weight:900;white-space:nowrap}
+.profile-menu-action b{font-size:20px;line-height:12px}
+.profile-page .settings-page{display:block}
+.profile-page .settings-card{border:1px solid color-mix(in srgb,var(--line) 58%,transparent);border-radius:21px;padding:18px;background:linear-gradient(140deg,var(--surface),color-mix(in srgb,var(--surface) 94%,var(--surface2)));box-shadow:0 8px 24px #00018;margin:12px 0}
+.profile-page .settings-title{font-size:16px;font-weight:950}
+.profile-page .settings-caption{line-height:1.5}
+.profile-page .setting-row{border-top-color:color-mix(in srgb,var(--line) 35%,transparent)}
+.profile-page .setting-select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
+.profile-page .editor-action,.profile-page .primary-button{transition:transform .2s var(--ease-out),filter .2s,box-shadow .2s}
+.profile-page .primary-button{border-radius:13px;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 17%,transparent)}
+.profile-page .primary-button:active{transform:scale(.985);filter:brightness(.94)}
+.editor-page{display:none;animation:screenIn .38s var(--ease-out) both}
+.editor-page-top{margin-bottom:14px}
+.toast{border:1px solid var(--line);box-shadow:0 12px 34px #0005;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.screen-enter .hero{animation:cardIn .46s var(--ease-out) both}
+.screen-enter .welcome-block{animation:riseIn .45s var(--ease-out) both}
+.screen-enter .lesson{animation:lessonIn .45s var(--ease-out) both;animation-delay:calc(var(--item-index,0)*45ms)}
+.screen-enter .settings-card,.screen-enter .profile-identity-card{animation:cardIn .42s var(--ease-out) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(13px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lessonIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.startup-splash{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:30px;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--accent) 15%,var(--bg)),var(--bg) 62%);color:var(--text);opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
+.startup-splash.done{opacity:0;visibility:hidden;pointer-events:none}
+.splash-content{display:flex;flex-direction:column;align-items:center;text-align:center;animation:splashEnter .65s var(--ease-out) both}
+.splash-logo{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:62px;height:62px;padding:13px;border:1px solid var(--line);border-radius:21px;background:var(--surface);box-shadow:0 0 55px color-mix(in srgb,var(--accent) 24%,transparent);animation:logoPulse 1.8s ease-in-out infinite}
+.splash-logo span{border-radius:5px;background:var(--accent);animation:logoBeat .85s ease-in-out infinite alternate}
+.splash-logo span:nth-child(2){animation-delay:.15s;opacity:.65}.splash-logo span:nth-child(3){animation-delay:.3s;opacity:.8}.splash-logo span:nth-child(4){animation-delay:.45s;opacity:.45}
+.splash-brand{font-size:11px;letter-spacing:3.2px;font-weight:950;margin-top:21px}
+.splash-greeting{font-size:27px;font-weight:950;letter-spacing:-.7px;margin-top:32px}
+.splash-subtitle{font-size:12px;color:var(--muted);margin-top:7px}
+.splash-loader{display:flex;gap:5px;margin-top:22px}
+.splash-loader i{display:block;width:5px;height:5px;border-radius:50%;background:var(--accent);animation:loaderDot .75s ease-in-out infinite alternate}
+.splash-loader i:nth-child(2){animation-delay:.18s}.splash-loader i:nth-child(3){animation-delay:.36s}
+@keyframes splashEnter{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes logoPulse{0%,100%{box-shadow:0 0 35px color-mix(in srgb,var(--accent) 16%,transparent)}50%{box-shadow:0 0 65px color-mix(in srgb,var(--accent) 32%,transparent)}}
+@keyframes logoBeat{from{transform:scale(.8);opacity:.5}to{transform:scale(1);opacity:1}}
+@keyframes loaderDot{from{transform:translateY(0);opacity:.35}to{transform:translateY(-5px);opacity:1}}
+@media(max-width:420px){.app{padding-left:14px;padding-right:14px}.topbar{margin-bottom:22px}.brand{font-size:19px}.profile-chip{gap:7px;padding-right:8px}.profile-chip-copy strong{font-size:12px}.profile-avatar{width:32px;height:32px;flex-basis:32px}.hero{padding:22px 18px 19px;border-radius:25px}.profile-identity-card{gap:10px;padding:16px}.profile-identity-avatar{width:49px;height:49px;flex-basis:49px;border-radius:17px}.profile-identity-copy h2{font-size:18px}.profile-class-badge{font-size:10px;padding:6px 7px}.profile-menu-card{align-items:flex-start;flex-direction:column}.profile-menu-action{width:100%;justify-content:space-between}.profile-name-fields{grid-template-columns:1fr}.profile-name-fields .full-field{grid-column:auto}.lesson{grid-template-columns:69px minmax(0,1fr) auto;gap:8px;padding:12px 10px 12px 12px}.lesson-name{font-size:14px}.lesson-room{font-size:10px;padding:6px 7px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head>
-<body data-theme="ios"><div class="app">
-<header><div class="brand">Расписание</div><span class="pill" id="profileLabel">8Д</span><button class="pill" id="groupButton">Подгруппа 2</button></header>
-<section class="hero"><div class="hero-top"><span class="badge" id="heroBadge">ДАЛЕЕ</span><span class="lesson-count muted" id="heroCount">1-й урок из 6</span></div><h2 id="heroSubject">Загрузка…</h2><div class="room" id="heroRoom">каб. 212</div><div class="hero-meta" id="heroMeta">Пн · 13:30–14:10 · уроки по 40 мин</div><div class="countdown-row"><div><div class="countdown-label" id="countLabel">До начала урока</div><div class="countdown" id="countdown">--:--:--</div></div><div class="home-time" id="homeTime">Расписание</div></div></section>
-<nav class="tabs"><button id="tabToday" class="active">Ближайшие</button><button id="tabDays">По дням</button><button id="tabSettings">Настройки</button><button id="tabEditor">Редактор</button></nav>
-<main id="schedulePage"><div class="day-tools" id="dayTools" hidden><button class="arrow" id="prevDay">‹</button><div class="day-list" id="dayList"></div><button class="arrow" id="nextDay">›</button></div><div class="section-title" id="sectionTitle">понедельник, 7 декабря <span class="duration">40 мин</span></div><div class="lesson-list" id="lessonList"></div><div class="note">Расписание демонстрационное. Замени предметы, время и кабинеты под свой класс — инструкция находится в репозитории.</div></main>
-<main class="settings-page" id="settingsPage">
+<body data-theme="ios"><div class="app" id="appShell">
+<header class="topbar">
+ <div class="brand-lockup"><div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div><div class="brand">Расписание</div><div class="brand-caption">ТВОЙ УЧЕБНЫЙ РИТМ</div></div></div>
+ <button class="profile-chip" id="profileOpen" type="button" aria-label="Открыть профиль">
+  <span class="profile-avatar" id="profileAvatar">Р</span>
+  <span class="profile-chip-copy"><strong id="profileClassLabel">8Д</strong><small>Профиль</small></span>
+  <span class="profile-chevron">›</span>
+ </button>
+</header>
+<main id="schedulePage" class="schedule-page">
+ <section class="welcome-block"><div class="welcome-copy"><div class="welcome-kicker">ТВОЙ ДЕНЬ</div><h1 id="greetingTitle">Доброе утро</h1><p id="greetingSubtitle">Вот что у тебя сегодня по расписанию</p></div><div class="welcome-spark" aria-hidden="true">✦</div></section>
+ <nav class="tabs home-switch" aria-label="Вид расписания"><button id="tabToday" class="active" type="button">Ближайшие</button><button id="tabDays" type="button">По дням</button></nav>
+ <section class="hero"><div class="hero-top"><span class="badge" id="heroBadge">ДАЛЕЕ</span><span class="lesson-count muted" id="heroCount">1-й урок из 6</span></div><h2 id="heroSubject">Загрузка…</h2><div class="room" id="heroRoom">каб. 212</div><div class="hero-meta" id="heroMeta">Пн · 13:30–14:10 · уроки по 40 мин</div><div class="countdown-row"><div><div class="countdown-label" id="countLabel">До начала урока</div><div class="countdown" id="countdown">--:--:--</div></div><div class="home-time" id="homeTime">Расписание</div></div><div class="hero-orbit" aria-hidden="true"></div></section><div class="day-tools" id="dayTools" hidden><button class="arrow" id="prevDay">‹</button><div class="day-list" id="dayList"></div><button class="arrow" id="nextDay">›</button></div><div class="section-title" id="sectionTitle">понедельник, 7 декабря <span class="duration">40 мин</span></div><div class="lesson-list" id="lessonList"></div><div class="note">Расписание демонстрационное. Замени предметы, время и кабинеты под свой класс — инструкция находится в репозитории.</div></main>
+<section class="profile-page" id="profilePage">
+ <div id="profileOverview"><div class="profile-page-top"><button class="back-button" id="profileBack" type="button"><span>‹</span> Назад</button><div class="profile-page-title">Мой профиль</div><span class="profile-top-spacer"></span></div>
+ <section class="profile-identity-card">
+  <div class="profile-identity-avatar" id="profileLargeAvatar">Р</div>
+  <div class="profile-identity-copy"><div class="profile-identity-label">ЛИЧНЫЙ ПРОФИЛЬ</div><h2 id="profileFullName">Твоё имя</h2><p id="profileNicknameLine">Настрой профиль под себя</p></div>
+  <div class="profile-class-badge" id="profileClassBadge">8Д</div>
+ </section>
+ <section class="settings-card personal-card" id="personalInfoCard">
+  <div class="profile-section-heading"><div><div class="settings-overline">ПЕРСОНАЛИЗАЦИЯ</div><h3 class="settings-title">Как к тебе обращаться?</h3></div><span class="profile-section-icon">✦</span></div>
+  <div class="editor-fields profile-name-fields">
+   <div class="editor-field"><label for="personalFirstName">Имя</label><input id="personalFirstName" maxlength="32" autocomplete="given-name" placeholder="Например, Александр"></div>
+   <div class="editor-field"><label for="personalLastName">Фамилия</label><input id="personalLastName" maxlength="40" autocomplete="family-name" placeholder="Твоя фамилия"></div>
+   <div class="editor-field full-field"><label for="personalNickname">Никнейм (необязательно)</label><input id="personalNickname" maxlength="24" autocomplete="nickname" placeholder="Как тебя называть в приложении"></div>
+  </div>
+  <button class="primary-button profile-save-button" id="savePersonalProfile" type="button">Сохранить профиль</button>
+ </section>
+ <div class="profile-menu-card">
+  <div class="profile-menu-copy"><div class="settings-overline">ТВОЁ РАСПИСАНИЕ</div><strong id="profileScheduleName">8Д</strong><span>Измени предметы, звонки, недели и профили классов</span></div>
+  <button class="profile-menu-action" id="profileOpenEditor" type="button"><span>Редактор расписания</span><b>›</b></button>
+ </div></div>
+<section class="settings-page" id="settingsPage">
+ <div class="profile-section-heading settings-main-heading"><div><div class="settings-overline">ПЕРСОНАЛЬНЫЕ НАСТРОЙКИ</div><h2 class="profile-settings-title">Настройки</h2></div><span class="profile-section-icon">⚙</span></div>
 <p class="settings-intro">Настрой приложение под себя. Выбранные параметры сохраняются на устройстве.</p>
 <section class="settings-card"><h3 class="settings-title">Оформление</h3><p class="settings-caption">Выбери цветовую тему приложения</p><div class="theme-grid">
 <button class="theme-option selected" data-theme-choice="ios"><span class="theme-preview"></span><span class="theme-name">iOS Midnight</span><span class="theme-check">✓</span></button>
@@ -73,8 +224,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 <div class="backup-message" id="backupMessage">Файл содержит расписание и список профилей. Импорт заменит текущие профили после проверки.</div>
 </section>
 <section class="settings-card"><h3 class="settings-title">О приложении</h3><div class="setting-row"><div class="setting-copy"><div class="setting-label">Расписание</div><div class="setting-help">Открытый проект · версия 1.1</div></div></div><div class="setting-row"><div class="setting-copy"><div class="setting-label">Исходный код</div><div class="setting-help">Можно изменить под свой класс</div></div><button class="pill" id="repoButton">GitHub ↗</button></div></section>
-</main>
-<main class="editor-page" id="editorPage">
+</section>
+<section class="editor-page" id="editorPage">
+ <div class="profile-page-top editor-page-top"><button class="back-button" id="editorBack" type="button"><span>‹</span> Профиль</button><div class="profile-page-title">Редактор</div><span class="profile-top-spacer"></span></div>
  <p class="settings-intro">Изменяй предметы, кабинеты и время звонков. Изменения применятся к приложению и виджету после сохранения.</p> <section class="settings-card">
   <h3 class="settings-title">Профили расписания</h3>
   <p class="settings-caption">Храни несколько классов или групп на одном устройстве.</p>
@@ -110,7 +262,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
   <div id="editorExceptions"></div>
  </section>
  <section class="settings-card"><h3 class="settings-title">Проверка расписания</h3><p class="settings-caption">Перед сохранением проверяются названия уроков, формат времени, порядок звонков и пересечения.</p></section>
-</main></div><div class="toast" id="toast"></div>
+</section></section></div>
+<div class="startup-splash" id="startupSplash" aria-live="polite">
+ <div class="splash-content"><div class="splash-logo"><span></span><span></span><span></span><span></span></div><div class="splash-brand">РАСПИСАНИЕ</div><div class="splash-greeting" id="splashGreeting">Доброе утро</div><div class="splash-subtitle">Настраиваем твой учебный день</div><div class="splash-loader"><i></i><i></i><i></i></div></div>
+</div>
+<div class="toast" id="toast"></div>
 <div class="date-picker-overlay" id="datePickerOverlay" aria-hidden="true">
  <section class="date-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="datePickerTitle">
   <div class="date-picker-head">
@@ -224,9 +380,16 @@ function renderCustomThemeList(){const el=$('customThemeList');if(!el)return;el.
 function applyCustomColors(colors){const c={...defaultCustomColors,...(colors||{})},root=document.documentElement;root.style.setProperty('--bg',c.bg);root.style.setProperty('--surface',c.surface);root.style.setProperty('--surface2',c.surface2);root.style.setProperty('--surface3',c.surface2);root.style.setProperty('--text',c.text);root.style.setProperty('--muted',c.muted);root.style.setProperty('--accent',c.accent);root.style.setProperty('--soft',c.surface2);root.style.setProperty('--line',c.accent+'66')}
 try{settings={...defaults,...JSON.parse(localStorage.getItem('raspisanie-settings')||'{}')}}catch(e){}
 settings.group=settings.group===1?1:2;settings.widgetLessonCount=Math.max(1,Math.min(7,Number(settings.widgetLessonCount)||3));
+let personalProfile={firstName:'',lastName:'',nickname:''};
+try{personalProfile={...personalProfile,...JSON.parse(localStorage.getItem('raspisanie-personal-profile')||'{}')}}catch(e){}
+function preferredName(){return (personalProfile.nickname||personalProfile.firstName||'').trim()}
+function greetingText(){const hour=new Date().getHours(),hello=hour>=5&&hour<12?'Доброе утро':hour>=12&&hour<18?'Добрый день':hour>=18&&hour<23?'Добрый вечер':'Доброй ночи';const name=preferredName();return name?hello+', '+name:hello}
+function initialsText(){const name=preferredName();if(name){const parts=name.trim().split(/\\s+/);return (parts[0]?.[0]||'Р').toUpperCase()+(parts[1]?.[0]||'').toUpperCase()}const profile=activeScheduleProfile();return (profile?.name||'Р').trim().slice(0,2).toUpperCase()}
+function updateProfileIdentity(){const profile=activeScheduleProfile(),className=profile?.name||'Расписание',full=[personalProfile.firstName,personalProfile.lastName].filter(Boolean).join(' ').trim(),display=full||preferredName()||'Твоё имя';const avatar=initialsText();['profileClassLabel','profileClassBadge','profileScheduleName'].forEach(id=>{if($(id))$(id).textContent=className});['profileAvatar','profileLargeAvatar'].forEach(id=>{if($(id))$(id).textContent=avatar});if($('profileFullName'))$('profileFullName').textContent=display;if($('profileNicknameLine'))$('profileNicknameLine').textContent=personalProfile.nickname?'@'+personalProfile.nickname:(full?'Личный профиль':'Добавь имя или никнейм');if($('greetingTitle'))$('greetingTitle').textContent=greetingText();if($('greetingSubtitle'))$('greetingSubtitle').textContent=preferredName()?'Вот твоё расписание на сегодня':'Вот что у тебя сегодня по расписанию';if($('splashGreeting'))$('splashGreeting').textContent=greetingText();if($('personalFirstName'))$('personalFirstName').value=personalProfile.firstName||'';if($('personalLastName'))$('personalLastName').value=personalProfile.lastName||'';if($('personalNickname'))$('personalNickname').value=personalProfile.nickname||''}
+function savePersonalProfile(){personalProfile={firstName:$('personalFirstName').value.trim(),lastName:$('personalLastName').value.trim(),nickname:$('personalNickname').value.trim()};localStorage.setItem('raspisanie-personal-profile',JSON.stringify(personalProfile));updateProfileIdentity();toast('Профиль сохранён')}
 let page='today',selectedDay=Math.min((new Date().getDay()+6)%7,4);
 function saveSettings(){localStorage.setItem('raspisanie-settings',JSON.stringify(settings));try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme==='custom'?'ios':settings.theme);ScheduleAndroid.setCustomTheme(settings.theme==='custom'&&selectedCustomTheme()?JSON.stringify(selectedCustomTheme().colors):'');ScheduleAndroid.setGroup(settings.group);ScheduleAndroid.setWidgetLessonCount(settings.widgetLessonCount)}}catch(e){}}
-function applySettings(){document.body.dataset.theme=settings.theme==='custom'?'ios':settings.theme;if(settings.theme==='custom'){const t=selectedCustomTheme();if(t)applyCustomColors(t.colors)}else{['--bg','--surface','--surface2','--surface3','--text','--muted','--accent','--soft','--line'].forEach(k=>document.documentElement.style.removeProperty(k))}document.querySelectorAll('[data-theme-choice]').forEach(b=>{let on=b.dataset.themeChoice===settings.theme;b.classList.toggle('selected',on);b.querySelector('.theme-check').textContent=on?'✓':''});$('groupButton').textContent='Подгруппа '+settings.group;document.querySelectorAll('[data-group]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.group)===settings.group));$('timeSwitch').setAttribute('aria-checked',String(settings.clock24));$('countSwitch').setAttribute('aria-checked',String(settings.countdown));$('widgetLessonCount').value=String(settings.widgetLessonCount)}
+function applySettings(){document.body.dataset.theme=settings.theme==='custom'?'ios':settings.theme;if(settings.theme==='custom'){const t=selectedCustomTheme();if(t)applyCustomColors(t.colors)}else{['--bg','--surface','--surface2','--surface3','--text','--muted','--accent','--soft','--line'].forEach(k=>document.documentElement.style.removeProperty(k))}document.querySelectorAll('[data-theme-choice]').forEach(b=>{let on=b.dataset.themeChoice===settings.theme;b.classList.toggle('selected',on);b.querySelector('.theme-check').textContent=on?'✓':''});if($('groupButton'))$('groupButton').textContent='Подгруппа '+settings.group;document.querySelectorAll('[data-group]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.group)===settings.group));$('timeSwitch').setAttribute('aria-checked',String(settings.clock24));$('countSwitch').setAttribute('aria-checked',String(settings.countdown));$('widgetLessonCount').value=String(settings.widgetLessonCount)}
 function showTime(value){if(settings.clock24)return value;let [h,m]=value.split(':').map(Number),suffix=h>=12?'PM':'AM';return (h%12||12)+':'+String(m).padStart(2,'0')+' '+suffix}
 function dateFor(i){let d=new Date();d.setDate(d.getDate()+i-((d.getDay()+6)%7));return d}
 function fmtDate(d){return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
@@ -257,6 +420,7 @@ function findNextLesson(now){
  return null;
 }
 function renderSchedule(){
+ updateProfileIdentity();
  const now=new Date(),isToday=page==='today';
  if(isToday){
   const next=findNextLesson(now);
@@ -622,22 +786,30 @@ $('exitEditorException').onclick=()=>{
 $('saveEditorSchedule').onclick=saveEditorSchedule;
 $('cancelEditorChanges').onclick=()=>{editorDraft=cloneSchedule(scheduleStore);editorWeekKey='A';editorExceptionDateMode=null;showEditorMessage('Несохранённые изменения отменены.','ok');renderEditor()};
 
+function animatePage(el){if(!el)return;el.classList.remove('screen-enter');void el.offsetWidth;el.classList.add('screen-enter');setTimeout(()=>el.classList.remove('screen-enter'),750)}
 function switchPage(next){
  page=next;
- $('schedulePage').style.display=(next==='today'||next==='days')?'block':'none';
- $('settingsPage').style.display=next==='settings'?'block':'none';
+ const isSchedule=next==='today'||next==='days';
+ const profileOpen=next==='profile'||next==='editor'||next==='settings';
+ $('schedulePage').style.display=isSchedule?'block':'none';
+ $('profilePage').style.display=profileOpen?'block':'none';
+ $('settingsPage').style.display=(next==='profile'||next==='settings')?'block':'none';
  $('editorPage').style.display=next==='editor'?'block':'none';
+ $('profileOverview').style.display=next==='editor'?'none':'block';
  $('tabToday').classList.toggle('active',next==='today');
  $('tabDays').classList.toggle('active',next==='days');
- $('tabSettings').classList.toggle('active',next==='settings');
- $('tabEditor').classList.toggle('active',next==='editor');
  if(next==='editor')renderEditor();
- else if(next==='today'||next==='days')renderSchedule();
+ if(isSchedule)renderSchedule();
+ if(next==='profile'||next==='settings')updateProfileIdentity();
+ animatePage(isSchedule?$('schedulePage'):$('profilePage'));
+ window.scrollTo({top:0,behavior:'smooth'});
 }
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
-$('tabToday').onclick=()=>switchPage('today');$('tabDays').onclick=()=>switchPage('days');$('tabSettings').onclick=()=>switchPage('settings');$('tabEditor').onclick=()=>switchPage('editor');
+$('tabToday').onclick=()=>switchPage('today');$('tabDays').onclick=()=>switchPage('days');
+$('profileOpen').onclick=()=>switchPage('profile');$('profileBack').onclick=()=>switchPage('today');$('profileOpenEditor').onclick=()=>switchPage('editor');$('editorBack').onclick=()=>switchPage('profile');
+['personalFirstName','personalLastName','personalNickname'].forEach(id=>$(id).addEventListener('input',()=>{personalProfile={firstName:$('personalFirstName').value.trim(),lastName:$('personalLastName').value.trim(),nickname:$('personalNickname').value.trim()};updateProfileIdentity()}));
+$('savePersonalProfile').onclick=savePersonalProfile;
 $('prevDay').onclick=()=>{selectedDay=(selectedDay+4)%5;renderSchedule()};$('nextDay').onclick=()=>{selectedDay=(selectedDay+1)%5;renderSchedule()};
-$('groupButton').onclick=()=>{settings.group=settings.group===1?2:1;applySettings();saveSettings();renderSchedule();toast('Подгруппа '+settings.group)};
 document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{settings.theme=b.dataset.themeChoice;applySettings();saveSettings();toast('Тема изменена')});['bg','surface','surface2','text','muted','accent'].forEach(k=>{const el=$('custom'+k[0].toUpperCase()+k.slice(1));if(el)el.oninput=()=>{settings.theme='custom';applyCustomColors(readCustomColors())}});
 $('saveCustomTheme').onclick=()=>{const name=$('customThemeName').value.trim();if(!name){toast('Укажи название темы');return}const colors=readCustomColors(),id=selectedCustomThemeId||('theme-'+Date.now());const existing=customThemes.findIndex(t=>t.id===id);const item={id,name,colors};if(existing>=0)customThemes[existing]=item;else customThemes.push(item);selectedCustomThemeId=id;settings.theme='custom';localStorage.setItem('raspisanie-custom-themes',JSON.stringify(customThemes));localStorage.setItem('raspisanie-selected-custom-theme',id);applySettings();saveSettings();renderCustomThemeList();toast('Тема сохранена для приложения и виджета')};
 document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{settings.group=Number(b.dataset.group);applySettings();saveSettings();renderSchedule();toast('Подгруппа '+settings.group)});
@@ -684,5 +856,10 @@ $('scheduleFileInput').onchange=()=>{
 $('refreshWidget').onclick=()=>{try{if(window.ScheduleAndroid){ScheduleAndroid.refreshWidget();toast('Виджет обновлён')}else toast('Настройка сохранена')}catch(e){toast('Настройка сохранена')}};
 $('repoButton').onclick=()=>{try{if(window.ScheduleAndroid)ScheduleAndroid.openRepository();else location.href='https://github.com/Santozze/RaspisanieAndroid'}catch(e){}};
 window.onerror=function(message,source,line){$('heroSubject').textContent='Ошибка загрузки расписания';$('heroRoom').textContent='Обнови приложение';$('heroMeta').textContent=String(message)+' · строка '+line;$('countdown').textContent='';return true};
-if(selectedCustomTheme())setCustomColorInputs(selectedCustomTheme().colors);renderCustomThemeList();updateDatePickerButtons();applySettings();try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme==='custom'?'ios':settings.theme);ScheduleAndroid.setCustomTheme(settings.theme==='custom'&&selectedCustomTheme()?JSON.stringify(selectedCustomTheme().colors):'');ScheduleAndroid.setGroup(settings.group)}}catch(e){}
-renderSchedule();setInterval(()=>{if(page!=='settings')renderSchedule()},1000);</script></body></html>
+if(selectedCustomTheme())setCustomColorInputs(selectedCustomTheme().colors);renderCustomThemeList();updateDatePickerButtons();applySettings();
+updateProfileIdentity();
+try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme==='custom'?'ios':settings.theme);ScheduleAndroid.setCustomTheme(settings.theme==='custom'&&selectedCustomTheme()?JSON.stringify(selectedCustomTheme().colors):'');ScheduleAndroid.setGroup(settings.group)}}catch(e){}
+renderSchedule();
+setTimeout(()=>{$('startupSplash')?.classList.add('done')},1250);
+setTimeout(()=>{$('startupSplash')?.remove()},1800);
+setInterval(()=>{if(page==='today'||page==='days')renderSchedule()},1000);</script></body></html>
