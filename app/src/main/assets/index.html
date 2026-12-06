@@ -229,6 +229,291 @@ function renderSchedule(){
  $('lessonList').innerHTML=lessons.map((_,k)=>row(day,k,lessons,slots)).join('')||'<div class="empty">На этот день уроки пока не добавлены.</div>';
  if(lessons.length){$('previewSubject').textContent=getLesson(day,0,lessons).name;$('previewTime').textContent=dayNames[day]+', '+showTime(slots[0][0])+'–'+showTime(slots[0][1])}
 }
+
+// --- Profile, A/B week editor, holidays and validation ---
+let editorDraft=null,editorDayIndex=0,editorWeekKey='A';
+function cloneSchedule(value){return JSON.parse(JSON.stringify(value))}
+function getEditorProfile(){
+ const profiles=editorDraft&&Array.isArray(editorDraft.profiles)?editorDraft.profiles:[];
+ return profiles.find(p=>p.id===editorDraft.activeProfileId)||profiles[0]||null;
+}
+function escapeEditorValue(value){
+ return String(value===undefined||value===null?'':value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;');
+}
+function editorDayLessons(){
+ const profile=getEditorProfile();
+ if(!profile)return [];
+ if(!profile.weeks)profile.weeks={A:{}};
+ if(!profile.weeks.A)profile.weeks.A={};
+ if(editorWeekKey==='B'&&!profile.weeks.B)profile.weeks.B=cloneSchedule(profile.weeks.A);
+ const key=dayKeys[editorDayIndex];
+ if(!Array.isArray(profile.weeks[editorWeekKey][key]))profile.weeks[editorWeekKey][key]=[];
+ return profile.weeks[editorWeekKey][key];
+}
+function editorExceptions(){
+ const profile=getEditorProfile();
+ if(!profile)return [];
+ if(!Array.isArray(profile.exceptions))profile.exceptions=[];
+ return profile.exceptions;
+}
+function renderEditorExceptions(){
+ const list=editorExceptions();
+ $('editorExceptions').innerHTML=list.length?list.map((item,index)=>
+  '<div class="setting-row"><div class="setting-copy"><div class="setting-label">'+escapeEditorValue(item.date)+' · '+escapeEditorValue(item.note||'День без занятий')+'</div><div class="setting-help">Школьных занятий в этот день нет</div></div><button class="editor-action danger" data-exception-remove="'+index+'">Удалить</button></div>'
+ ).join(''):'<div class="editor-empty">Особых дат пока нет.</div>';
+}
+function renderEditor(){
+ if(!editorDraft)editorDraft=cloneSchedule(scheduleStore);
+ const profile=getEditorProfile();
+ if(!profile){$('editorLessons').innerHTML='<div class="editor-empty">Сначала создай профиль расписания.</div>';return}
+ if(!profile.weeks)profile.weeks={A:{}};
+ if(!profile.weeks.A)profile.weeks.A={};
+ if(profile.weekMode==='alternate'&&!profile.weeks.B)profile.weeks.B=cloneSchedule(profile.weeks.A);
+ if(profile.weekMode!=='alternate')editorWeekKey='A';
+ $('editorProfileSelect').innerHTML=editorDraft.profiles.map(p=>'<option value="'+escapeEditorValue(p.id)+'">'+escapeEditorValue(p.name)+'</option>').join('');
+ $('editorProfileSelect').value=editorDraft.activeProfileId;
+ $('editorProfileName').value=profile.name||'';
+ $('editorProfileShift').value=profile.shift||'';
+ $('editorWeekMode').value=profile.weekMode||'same';
+ $('editorAnchorDate').value=profile.anchorDate||'2026-09-01';
+ $('editorWeekSelect').disabled=(profile.weekMode||'same')!=='alternate';
+ $('editorWeekSelect').value=editorWeekKey;
+ const lessons=editorDayLessons();
+ $('editorDaySelect').value=dayKeys[editorDayIndex];
+ renderEditorExceptions();
+ if(!lessons.length){$('editorLessons').innerHTML='<div class="editor-empty">В этот день пока нет уроков. Нажми «Добавить урок».</div>';return}
+ $('editorLessons').innerHTML=lessons.map((lesson,index)=>{
+  const groups=lesson.groups||null;
+  let commonFields='';
+  if(!groups){
+   commonFields='<div class="editor-fields"><div class="editor-field"><label>Предмет</label><input data-field="name" value="'+escapeEditorValue(lesson.name)+'" maxlength="70"></div><div class="editor-field"><label>Кабинет</label><input data-field="room" value="'+escapeEditorValue(lesson.room||'')+'" maxlength="12"></div></div>';
+  }
+  let groupFields='';
+  if(groups){
+   [1,2].forEach(group=>{
+    const g=groups[String(group)]||{name:lesson.name,room:lesson.room||''};
+    groupFields+='<div class="editor-group"><div class="editor-group-title">'+group+' подгруппа</div><div class="editor-fields"><div class="editor-field"><label>Предмет</label><input data-field="group'+group+'Name" value="'+escapeEditorValue(g.name)+'" maxlength="70"></div><div class="editor-field"><label>Кабинет</label><input data-field="group'+group+'Room" value="'+escapeEditorValue(g.room||'')+'" maxlength="12"></div></div></div>';
+   });
+  }
+  return '<article class="editor-lesson-card" data-index="'+index+'"><div class="editor-lesson-head"><span class="editor-lesson-number">Урок '+(index+1)+'</span><div class="editor-actions"><button class="editor-action" data-editor-action="up" data-index="'+index+'" aria-label="Переместить вверх">↑</button><button class="editor-action" data-editor-action="down" data-index="'+index+'" aria-label="Переместить вниз">↓</button><button class="editor-action danger" data-editor-action="remove" data-index="'+index+'">Удалить</button></div></div>'+commonFields+groupFields+'<div class="editor-fields" style="margin-top:10px"><div class="editor-field"><label>Начало</label><input type="time" data-field="start" value="'+escapeEditorValue(lesson.start)+'"></div><div class="editor-field"><label>Окончание</label><input type="time" data-field="end" value="'+escapeEditorValue(lesson.end)+'"></div></div></article>';
+ }).join('');
+}
+function collectEditorDay(){
+ const currentProfile=getEditorProfile();
+ if(currentProfile){
+  currentProfile.name=$('editorProfileName').value.trim();
+  currentProfile.shift=$('editorProfileShift').value.trim();
+  currentProfile.weekMode=$('editorWeekMode').value;
+  currentProfile.anchorDate=$('editorAnchorDate').value;
+  if(currentProfile.weekMode==='alternate'&&!currentProfile.weeks.B)currentProfile.weeks.B=cloneSchedule(currentProfile.weeks.A);
+ }
+ const lessons=editorDayLessons();
+ document.querySelectorAll('#editorLessons .editor-lesson-card').forEach(card=>{
+  const index=Number(card.dataset.index),lesson=lessons[index];
+  if(!lesson)return;
+  const read=field=>{const el=card.querySelector('[data-field="'+field+'"]');return el?el.value:''};
+  lesson.start=read('start');lesson.end=read('end');
+  if(lesson.groups){
+   [1,2].forEach(group=>{
+    const key=String(group);
+    lesson.groups[key]={name:read('group'+group+'Name').trim(),room:read('group'+group+'Room').trim()};
+   });
+   lesson.name=lesson.groups['1'].name||lesson.groups['2'].name;
+   lesson.room='';
+  }else{
+   lesson.name=read('name').trim();
+   lesson.room=read('room').trim();
+  }
+ });
+}
+function validateLessonArray(lessons,label,issues){
+ if(!Array.isArray(lessons)){issues.push(label+': неверный список уроков.');return}
+ if(lessons.length>7)issues.push(label+': максимум 7 уроков.');
+ let previousEnd=-1;
+ lessons.forEach((lesson,index)=>{
+  const lessonLabel=label+', урок '+(index+1);
+  const validTime=value=>{
+   if(typeof value!=='string'||value.length!==5||value[2]!==':')return -1;
+   const h=Number(value.slice(0,2)),m=Number(value.slice(3,5));
+   if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||h>23||m<0||m>59)return -1;
+   return h*60+m;
+  };
+  if(!lesson||typeof lesson!=='object'){issues.push(lessonLabel+': неверная запись.');return}
+  const start=validTime(lesson.start),end=validTime(lesson.end);
+  if(!lesson.id)issues.push(lessonLabel+': отсутствует ID.');
+  if(!String(lesson.name||'').trim())issues.push(lessonLabel+': пустое название.');
+  if(start<0||end<0||start>=end)issues.push(lessonLabel+': проверь время начала и окончания.');
+  else if(start<previousEnd)issues.push(lessonLabel+': время пересекается с предыдущим уроком.');
+  if(end>=0)previousEnd=end;
+  if(lesson.groups){
+   ['1','2'].forEach(group=>{
+    const variant=lesson.groups[group];
+    if(!variant||!String(variant.name||'').trim())issues.push(lessonLabel+': не заполнен предмет для '+group+' подгруппы.');
+   });
+  }
+ });
+}
+function scheduleValidationIssues(data){
+ const issues=[];
+ if(!data||data.schemaVersion!==1)issues.push('Неподдерживаемый формат расписания.');
+ const profiles=data&&Array.isArray(data.profiles)?data.profiles:[];
+ if(!profiles.length)issues.push('Нужно хотя бы одно расписание.');
+ const ids=new Set();
+ profiles.forEach(profile=>{
+  if(!profile.id||ids.has(profile.id))issues.push('У каждого профиля должен быть уникальный ID.');
+  ids.add(profile.id);
+  if(!String(profile.name||'').trim())issues.push('У профиля должно быть название.');
+  const weeks=profile.weeks||{},mode=profile.weekMode||'same';
+  if(!weeks.A||typeof weeks.A!=='object'){issues.push('Не найдена неделя A в профиле '+(profile.name||profile.id)+'.');return}
+  if(mode!=='same'&&mode!=='alternate')issues.push('Неизвестный тип недель в профиле '+profile.name+'.');
+  if(mode==='alternate'&&!weeks.B)issues.push('Для чередования недель заполните неделю B в профиле '+profile.name+'.');
+  if(mode==='alternate'){
+   const anchor=profile.anchorDate||'';
+   const parts=anchor.split('-');
+   if(parts.length!==3||!parts[0]||!parts[1]||!parts[2]||isNaN(Date.parse(anchor+'T12:00:00')))issues.push('Укажите корректную дату начала недель A/B в профиле '+profile.name+'.');
+  }
+  ['A','B'].forEach(weekKey=>{
+   const oneWeek=weeks[weekKey];
+   if(!oneWeek)return;
+   dayKeys.forEach(day=>validateLessonArray(oneWeek[day]||[],(profile.name||profile.id)+', '+day+' (неделя '+weekKey+')',issues));
+  });
+  const exceptions=Array.isArray(profile.exceptions)?profile.exceptions:[];
+  const exceptionDates=new Set();
+  exceptions.forEach(exception=>{
+   const date=exception&&exception.date||'',valid=date.length===10&&date[4]==='-'&&date[7]==='-'&&!isNaN(Date.parse(date+'T12:00:00'));
+   if(!valid){issues.push('Укажите корректную дату особого расписания в профиле '+profile.name+'.');return}
+   if(exceptionDates.has(date))issues.push('Дата '+date+' повторяется в исключениях профиля '+profile.name+'.');
+   exceptionDates.add(date);
+   if(exception.type==='no-school')return;
+   if(exception.type==='override')validateLessonArray(exception.lessons||[],profile.name+' · '+date,issues);
+   else issues.push('Неизвестный тип исключения для даты '+date+'.');
+  });
+ });
+ if(!ids.has(data.activeProfileId))issues.push('Не выбран существующий активный профиль.');
+ return issues;
+}
+function showEditorMessage(message,type){
+ const el=$('editorMessage');el.textContent=message;el.className='editor-message '+(type||'error');
+}
+function addMinutesToClock(value,minutes){
+ const parts=value.split(':').map(Number),total=parts[0]*60+parts[1]+minutes;
+ if(total>=1440)return '';
+ return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+}
+function saveEditorSchedule(){
+ collectEditorDay();
+ const issues=scheduleValidationIssues(editorDraft);
+ if(issues.length){showEditorMessage(issues.slice(0,8).join('\n')+(issues.length>8?'\nИ ещё '+(issues.length-8)+' ошибок.':''),'error');return}
+ const payload=JSON.stringify(editorDraft);
+ let error='';
+ try{
+  if(window.ScheduleAndroid)error=ScheduleAndroid.saveScheduleJson(payload);
+  else localStorage.setItem('raspisanie-schedule-json',payload);
+ }catch(e){error=String(e)}
+ if(error){showEditorMessage(error,'error');return}
+ scheduleStore=cloneSchedule(editorDraft);
+ localStorage.setItem('raspisanie-schedule-json',payload);
+ rebuildScheduleArrays();
+ try{if(window.ScheduleAndroid)ScheduleAndroid.refreshWidget()}catch(e){}
+ showEditorMessage('Расписание сохранено. Главный экран и виджет обновлены.','ok');
+ editorDraft=cloneSchedule(scheduleStore);
+ renderEditor();renderSchedule();
+}
+$('editorProfileSelect').onchange=()=>{
+ collectEditorDay();
+ editorDraft.activeProfileId=$('editorProfileSelect').value;
+ editorDayIndex=0;editorWeekKey='A';
+ renderEditor();
+ showEditorMessage('Выбран профиль '+getEditorProfile().name+'. Нажми «Сохранить», чтобы применить его.','ok');
+};
+$('addEditorProfile').onclick=()=>{
+ collectEditorDay();
+ const current=getEditorProfile();
+ if(!current)return;
+ const copy=cloneSchedule(current);
+ copy.id='profile-'+Date.now()+'-'+Math.floor(Math.random()*10000);
+ copy.name='Новый профиль';
+ editorDraft.profiles.push(copy);
+ editorDraft.activeProfileId=copy.id;
+ editorDayIndex=0;editorWeekKey='A';
+ renderEditor();
+ $('editorProfileName').focus();
+ showEditorMessage('Создан профиль-копия. Измени название и сохрани.','ok');
+};
+$('deleteEditorProfile').onclick=()=>{
+ collectEditorDay();
+ if(editorDraft.profiles.length<=1){showEditorMessage('Нельзя удалить последний профиль.','error');return}
+ const current=getEditorProfile();
+ editorDraft.profiles=editorDraft.profiles.filter(p=>p.id!==current.id);
+ editorDraft.activeProfileId=editorDraft.profiles[0].id;
+ editorDayIndex=0;editorWeekKey='A';
+ renderEditor();
+ showEditorMessage('Профиль удалён из черновика. Нажми «Сохранить», чтобы применить.','ok');
+};
+$('editorWeekMode').onchange=()=>{
+ collectEditorDay();
+ const profile=getEditorProfile();
+ if(profile.weekMode==='alternate'&&!profile.weeks.B)profile.weeks.B=cloneSchedule(profile.weeks.A);
+ if(profile.weekMode!=='alternate')editorWeekKey='A';
+ renderEditor();
+ showEditorMessage(profile.weekMode==='alternate'?'Недели A/B включены. Заполни обе недели и сохрани.':'Включено одинаковое расписание на каждую неделю.','ok');
+};
+$('editorWeekSelect').onchange=()=>{
+ collectEditorDay();
+ editorWeekKey=$('editorWeekSelect').value;
+ const profile=getEditorProfile();
+ if(editorWeekKey==='B'&&!profile.weeks.B)profile.weeks.B=cloneSchedule(profile.weeks.A);
+ renderEditor();
+};
+$('editorDaySelect').onchange=()=>{
+ collectEditorDay();
+ const index=dayKeys.indexOf($('editorDaySelect').value);
+ if(index>=0)editorDayIndex=index;
+ renderEditor();
+};
+$('editorLessons').onclick=event=>{
+ const button=event.target.closest('button[data-editor-action]');
+ if(!button)return;
+ collectEditorDay();
+ const index=Number(button.dataset.index),lessons=editorDayLessons(),action=button.dataset.editorAction;
+ if(action==='remove')lessons.splice(index,1);
+ if(action==='up'&&index>0){const temp=lessons[index-1];lessons[index-1]=lessons[index];lessons[index]=temp}
+ if(action==='down'&&index<lessons.length-1){const temp=lessons[index+1];lessons[index+1]=lessons[index];lessons[index]=temp}
+ renderEditor();
+};
+$('addEditorLesson').onclick=()=>{
+ collectEditorDay();
+ const lessons=editorDayLessons();
+ if(lessons.length>=7){showEditorMessage('В одном дне может быть не больше 7 уроков.','error');return}
+ const defaultStart=lessons.length?lessons[lessons.length-1].end:(editorDayIndex===0?'14:00':'13:30');
+ const start=addMinutesToClock(defaultStart,lessons.length?10:0);
+ const end=addMinutesToClock(start||defaultStart,40);
+ if(!start||!end){showEditorMessage('Не удалось подобрать время для нового урока.','error');return}
+ lessons.push({id:'custom-'+Date.now()+'-'+Math.floor(Math.random()*10000),name:'Новый урок',room:'',start:start,end:end});
+ showEditorMessage('Новый урок добавлен. Заполни поля и сохрани расписание.','ok');
+ renderEditor();
+};
+$('editorExceptions').onclick=event=>{
+ const button=event.target.closest('button[data-exception-remove]');
+ if(!button)return;
+ collectEditorDay();
+ const index=Number(button.dataset.exceptionRemove),list=editorExceptions();
+ list.splice(index,1);renderEditorExceptions();
+};
+$('addNoSchoolException').onclick=()=>{
+ collectEditorDay();
+ const date=$('editorExceptionDate').value;
+ if(!date){showEditorMessage('Сначала выбери дату.','error');return}
+ const list=editorExceptions();
+ if(list.some(item=>item.date===date)){showEditorMessage('Для этой даты уже есть исключение.','error');return}
+ list.push({date:date,type:'no-school',note:$('editorExceptionNote').value.trim()});
+ list.sort((a,b)=>a.date.localeCompare(b.date));
+ $('editorExceptionDate').value='';$('editorExceptionNote').value='';
+ renderEditorExceptions();showEditorMessage('Дата добавлена как день без занятий. Не забудь сохранить расписание.','ok');
+};
+$('saveEditorSchedule').onclick=saveEditorSchedule;
+$('cancelEditorChanges').onclick=()=>{editorDraft=cloneSchedule(scheduleStore);editorWeekKey='A';showEditorMessage('Несохранённые изменения отменены.','ok');renderEditor()};
+
 function switchPage(next){
  page=next;
  $('schedulePage').style.display=(next==='today'||next==='days')?'block':'none';
