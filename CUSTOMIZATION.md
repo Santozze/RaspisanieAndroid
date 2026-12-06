@@ -2,21 +2,69 @@
 
 ## Русский
 
-Проект можно адаптировать под любой класс, группу или личное расписание. В приложении используется расписание 8Д (вторая смена) с кабинетами из таблицы пользователя. В понедельник первый урок начинается в 14:00; со вторника по пятницу — в 13:30.
+Проект можно адаптировать под любой класс, группу или личное расписание. По умолчанию в нём находится пример расписания 8Д (вторая смена) с кабинетами из исходной таблицы. В понедельник первый урок начинается в 14:00; со вторника по пятницу — в 13:30.
 
-### 1. Измени расписание в приложении
+### 1. Редактирование прямо в приложении
 
-Открой `app/src/main/assets/index.html`.
+Открой вкладку **Редактор**. Выбери профиль, день недели и урок. Здесь можно менять предмет, кабинет, время начала и окончания, добавлять и удалять занятия, а также переставлять их вверх и вниз. Для уроков с разделением на группы доступны отдельные поля обеих подгрупп.
 
-- Массив `times` содержит время начала и окончания уроков.
-- Массив `week` содержит названия предметов с понедельника по пятницу.
-- Количество интервалов в `times` должно быть не меньше максимального числа уроков за день.
+При сохранении выполняется проверка пустых названий, времени, пересечений и максимума 7 уроков в день.
 
-### 2. Измени данные виджета Android
+### 2. Профили, недели и праздники
 
-Открой `app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt` и обнови `ScheduleData.week`. Используй `DayOfWeek.MONDAY`, `TUESDAY`, `WEDNESDAY`, `THURSDAY`, `FRIDAY`. Время указывается в формате 24 часа `HH:mm`.
+- Создавай отдельные профили для разных классов и групп.
+- Для одинакового расписания оставь режим **Одинаковая**.
+- Для чередования включи **A/B**, укажи понедельник начала недели A и заполни обе недели.
+- В разделе «Выходные и праздники» добавляй даты, в которые занятий нет.
+- Активный профиль используется одновременно приложением и виджетом.
 
-**Важно:** после редактирования обнови расписание в `index.html` и `ScheduleWidget.kt`, чтобы приложение и виджет показывали одинаковые данные.
+### 3. Единый JSON-файл
+
+Основной файл данных — `app/src/main/assets/schedule.json`. Приложение и Android-виджет читают один и тот же формат, поэтому нет необходимости дублировать расписание в Kotlin.
+
+Структура файла:
+- `profiles` — список профилей;
+- `activeProfileId` — выбранный профиль;
+- `weeks.A` и `weeks.B` — расписание недель;
+- `weekMode` — `same` или `alternate`;
+- `anchorDate` — дата начала отсчёта недель A/B;
+- `exceptions` — исключения календаря.
+
+День недели задаётся ключами `MONDAY`, `TUESDAY`, `WEDNESDAY`, `THURSDAY`, `FRIDAY`. Урок имеет ID, название, кабинет, начало и окончание в формате 24 часа `HH:mm`. Для разделённых занятий можно задать объект `groups` с вариантами `1` и `2`.
+
+Пример исключения без занятий:
+```json
+{
+  "date": "2026-12-31",
+  "type": "no-school",
+  "note": "Новогодние каникулы"
+}
+```
+
+Пример особого расписания на дату можно задать с `type: "override"` и массивом `lessons`.
+
+### 4. Резервная копия и перенос
+
+В приложении открой **Настройки → Резервная копия**:
+- **Экспортировать JSON** — сохраняет все профили и расписания в файл;
+- **Импортировать JSON** — загружает резервную копию после проверки структуры и звонков.
+
+### 5. Оформление и виджет
+
+В **Настройки → Оформление** доступны iOS Midnight, MD3 Pink, Светлая и Ocean. Здесь же можно выбрать подгруппу, 12/24-часовой формат, обратный отсчёт и от 1 до 7 ближайших уроков в правом столбце виджета.
+
+Android-виджет имеет три адаптивных XML-макета:
+- `widget_schedule_small.xml` — компактный;
+- `widget_schedule_medium.xml` — средний, до 3 следующих уроков;
+- `widget_schedule.xml` — большой, до 7 уроков.
+
+Внешнее оформление находится в `app/src/main/res/drawable/widget_*.xml`.
+
+### 6. Название и цвета
+
+- Название приложения: поменяй `android:label` в `app/src/main/AndroidManifest.xml`.
+- Цвета приложения: CSS-переменные в начале `index.html`.
+- Иконка: ресурсы в `app/src/main/res/drawable` и `mipmap`.
 
 ### 3. Измени оформление
 
@@ -47,17 +95,58 @@ APK появится в `app/build/outputs/apk/debug/app-debug.apk`. После 
 
 ## English
 
-You can adapt the project to any class, group, or personal timetable. The app uses the class 8D (afternoon shift) timetable and the room numbers supplied with it. Monday starts at 14:00; Tuesday through Friday start at 13:30.
+You can adapt the project to any class, group, or personal timetable. The repository includes a sample schedule for class 8D (afternoon shift). Monday starts at 14:00; Tuesday through Friday start at 13:30.
 
-### 1. Edit the in-app timetable
+### 1. Edit lessons in the app
 
-Open `app/src/main/assets/index.html`. The `times` array contains lesson start and end times. The `week` array contains subjects from Monday through Friday. Keep enough time slots for the busiest school day.
+Open the **Editor** tab. Select a profile, weekday, and lesson. You can edit the subject, room, start and end time, add or delete lessons, reorder them, and set different values for subgroups 1 and 2. Saving validates names, times, overlaps, and the seven-lesson daily limit.
 
-### 2. Edit the Android widget timetable
+### 2. Profiles, A/B weeks, and holidays
 
-Open `app/src/main/java/ru/sanya/raspisanie/ScheduleWidget.kt` and update `ScheduleData.week`. Use `DayOfWeek.MONDAY` through `FRIDAY`; lesson times use the 24-hour `HH:mm` format.
+- Create separate profiles for different classes or groups.
+- Keep **Same** mode for a repeating weekly schedule.
+- Choose **A/B** mode to alternate weeks, set the Monday anchor date for week A, and edit both weeks.
+- Add non-school days and holidays in the editor.
+- The active profile is shared by the app and widget.
 
-**Important:** update both the HTML timetable and Kotlin widget data so the app and widget stay in sync.
+### 3. Shared JSON timetable
+
+The single source of timetable data is `app/src/main/assets/schedule.json`. Both the app and Android widget read this file format; there is no duplicated lesson list in Kotlin.
+
+The JSON contains:
+- `profiles` — timetable profiles;
+- `activeProfileId` — the active profile;
+- `weeks.A` and `weeks.B` — weekly lesson lists;
+- `weekMode` — `same` or `alternate`;
+- `anchorDate` — the date used to calculate A/B weeks;
+- `exceptions` — calendar exceptions.
+
+Weekdays use `MONDAY` through `FRIDAY`. Lessons have an ID, subject, room, and 24-hour `HH:mm` start/end times. Split lessons can use a `groups` object with variants `1` and `2`.
+
+A non-school date uses `type: "no-school"`. A one-off timetable can use `type: "override"` and a `lessons` array.
+
+### 4. Import and export backups
+
+Open **Settings → Backup**:
+- **Export JSON** saves all profiles and their schedules into a backup file.
+- **Import JSON** loads a backup only after the app validates its structure and lesson times.
+
+### 5. Themes and Android widget
+
+**Settings → Appearance** offers iOS Midnight, MD3 Pink, Light, and Ocean. Other settings include subgroup, 12/24-hour time, countdown visibility, and 1–7 upcoming lessons in the widget.
+
+The adaptive Android widget uses three XML layouts:
+- `widget_schedule_small.xml` — compact;
+- `widget_schedule_medium.xml` — medium, up to 3 upcoming lessons;
+- `widget_schedule.xml` — large, up to 7 lessons.
+
+Widget shapes and colors are in `app/src/main/res/drawable/widget_*.xml`.
+
+### 6. Change the app name, colors, and icon
+
+- App name: edit `android:label` in `app/src/main/AndroidManifest.xml`.
+- App colors: edit the CSS variables near the top of `index.html`.
+- Launcher icon: resources in `app/src/main/res/drawable` and `mipmap`.
 
 ### 3. Choose an appearance
 
