@@ -26,6 +26,12 @@ class ScheduleBridge(context: Context) {
     private val appContext = context.applicationContext
 
     @JavascriptInterface
+    fun getScheduleJson(): String = ScheduleData.raw(appContext)
+
+    @JavascriptInterface
+    fun saveScheduleJson(json: String): String = ScheduleData.save(appContext, json)
+
+    @JavascriptInterface
     fun setTheme(theme: String) {
         val safeTheme = theme.takeIf { it in setOf("ios", "pink", "light", "ocean") } ?: "ios"
         appContext.getSharedPreferences("schedule_settings", Context.MODE_PRIVATE)
