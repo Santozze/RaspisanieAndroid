@@ -15,7 +15,7 @@
 - Создавай отдельные профили для разных классов и групп.
 - Для одинакового расписания оставь режим **Одинаковая**.
 - Для чередования включи **A/B**, укажи понедельник начала недели A и заполни обе недели.
-- В разделе «Выходные и праздники» добавляй даты, в которые занятий нет.
+- В разделе «Выходные и праздники» добавляй даты без занятий или особое расписание на дату (замену).
 - Активный профиль используется одновременно приложением и виджетом.
 
 ### 3. Единый JSON-файл
@@ -123,7 +123,7 @@ The JSON contains:
 
 Weekdays use `MONDAY` through `FRIDAY`. Lessons have an ID, subject, room, and 24-hour `HH:mm` start/end times. Split lessons can use a `groups` object with variants `1` and `2`.
 
-A non-school date uses `type: "no-school"`. A one-off timetable can use `type: "override"` and a `lessons` array.
+A non-school date uses `type: "no-school"`. A one-off replacement timetable uses `type: "override"` and a `lessons` array; it can also be created and edited in the app's date-exception editor.
 
 ### 4. Import and export backups
 
