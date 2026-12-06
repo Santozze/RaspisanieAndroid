@@ -81,6 +81,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
   <div class="setting-row"><div class="setting-copy"><div class="setting-label">День недели</div><div class="setting-help">Выбери день, который нужно изменить</div></div>
    <select class="setting-select" id="editorDaySelect"><option value="MONDAY">Понедельник</option><option value="TUESDAY">Вторник</option><option value="WEDNESDAY">Среда</option><option value="THURSDAY">Четверг</option><option value="FRIDAY">Пятница</option></select>
   </div>
+  <div class="setting-row"><div class="setting-copy"><div class="setting-label" id="editorTargetLabel">Обычное расписание</div><div class="setting-help">Можно переключиться на расписание конкретной даты</div></div><button class="editor-action" id="exitEditorException" style="display:none">Обычное расписание</button></div>
   <div id="editorLessons"></div>
   <button class="primary-button" id="addEditorLesson">+ Добавить урок</button>
   <div class="editor-message" id="editorMessage"></div>
@@ -232,7 +233,7 @@ function renderSchedule(){
 }
 
 // --- Profile, A/B week editor, holidays and validation ---
-let editorDraft=null,editorDayIndex=0,editorWeekKey='A';
+let editorDraft=null,editorDayIndex=0,editorWeekKey='A',editorExceptionDateMode=null;
 function cloneSchedule(value){return JSON.parse(JSON.stringify(value))}
 function getEditorProfile(){
  const profiles=editorDraft&&Array.isArray(editorDraft.profiles)?editorDraft.profiles:[];
@@ -283,10 +284,15 @@ function renderEditor(){
  $('editorProfileShift').value=profile.shift||'';
  $('editorWeekMode').value=profile.weekMode||'same';
  $('editorAnchorDate').value=profile.anchorDate||'2026-09-01';
- $('editorWeekSelect').disabled=(profile.weekMode||'same')!=='alternate';
+ $('editorWeekSelect').disabled=editorExceptionDateMode!==null||(profile.weekMode||'same')!=='alternate';
  $('editorWeekSelect').value=editorWeekKey;
- const lessons=editorDayLessons();
  $('editorDaySelect').value=dayKeys[editorDayIndex];
+ $('editorDaySelect').disabled=editorExceptionDateMode!==null;
+ $('editorWeekMode').disabled=editorExceptionDateMode!==null;
+ $('editorAnchorDate').disabled=editorExceptionDateMode!==null;
+ $('editorTargetLabel').textContent=editorExceptionDateMode?'Особое расписание на '+editorExceptionDateMode:'Обычное расписание';
+ $('exitEditorException').style.display=editorExceptionDateMode?'inline-block':'none';
+ const lessons=editorDayLessons();
  renderEditorExceptions();
  if(!lessons.length){$('editorLessons').innerHTML='<div class="editor-empty">В этот день пока нет уроков. Нажми «Добавить урок».</div>';return}
  $('editorLessons').innerHTML=lessons.map((lesson,index)=>{
@@ -429,7 +435,7 @@ function saveEditorSchedule(){
 $('editorProfileSelect').onchange=()=>{
  collectEditorDay();
  editorDraft.activeProfileId=$('editorProfileSelect').value;
- editorDayIndex=0;editorWeekKey='A';
+ editorDayIndex=0;editorWeekKey='A';editorExceptionDateMode=null;
  renderEditor();
  showEditorMessage('Выбран профиль '+getEditorProfile().name+'. Нажми «Сохранить», чтобы применить его.','ok');
 };
@@ -458,7 +464,7 @@ $('deleteEditorProfile').onclick=()=>{
  showEditorMessage('Профиль удалён из черновика. Нажми «Сохранить», чтобы применить.','ok');
 };
 $('editorWeekMode').onchange=()=>{
- collectEditorDay();
+ collectEditorDay();editorExceptionDateMode=null;
  const profile=getEditorProfile();
  if(profile.weekMode==='alternate'&&!profile.weeks.B)profile.weeks.B=cloneSchedule(profile.weeks.A);
  if(profile.weekMode!=='alternate')editorWeekKey='A';
@@ -466,14 +472,14 @@ $('editorWeekMode').onchange=()=>{
  showEditorMessage(profile.weekMode==='alternate'?'Недели A/B включены. Заполни обе недели и сохрани.':'Включено одинаковое расписание на каждую неделю.','ok');
 };
 $('editorWeekSelect').onchange=()=>{
- collectEditorDay();
+ collectEditorDay();editorExceptionDateMode=null;
  editorWeekKey=$('editorWeekSelect').value;
  const profile=getEditorProfile();
  if(editorWeekKey==='B'&&!profile.weeks.B)profile.weeks.B=cloneSchedule(profile.weeks.A);
  renderEditor();
 };
 $('editorDaySelect').onchange=()=>{
- collectEditorDay();
+ collectEditorDay();editorExceptionDateMode=null;
  const index=dayKeys.indexOf($('editorDaySelect').value);
  if(index>=0)editorDayIndex=index;
  renderEditor();
@@ -501,11 +507,26 @@ $('addEditorLesson').onclick=()=>{
  renderEditor();
 };
 $('editorExceptions').onclick=event=>{
- const button=event.target.closest('button[data-exception-remove]');
- if(!button)return;
+ const editButton=event.target.closest('button[data-exception-edit]');
+ const removeButton=event.target.closest('button[data-exception-remove]');
+ if(!editButton&&!removeButton)return;
  collectEditorDay();
- const index=Number(button.dataset.exceptionRemove),list=editorExceptions();
- list.splice(index,1);renderEditorExceptions();
+ const list=editorExceptions();
+ if(editButton){
+  const date=editButton.dataset.exceptionEdit;
+  const item=list.find(exception=>exception.date===date&&exception.type==='override');
+  if(!item)return;
+  const parsed=new Date(date+'T12:00:00'),dayIndex=(parsed.getDay()+6)%7;
+  if(dayIndex>4){showEditorMessage('Особое расписание можно создавать только для учебных дней с понедельника по пятницу.','error');return}
+  editorExceptionDateMode=date;editorDayIndex=dayIndex;
+  editorWeekKey=profileWeekKeyForDate(getEditorProfile(),parsed);
+  renderEditor();
+  showEditorMessage('Редактируешь особое расписание на '+date+'. Измени уроки и нажми «Сохранить».','ok');
+  return;
+ }
+ const index=Number(removeButton.dataset.exceptionRemove);
+ if(list[index]&&list[index].date===editorExceptionDateMode)editorExceptionDateMode=null;
+ list.splice(index,1);renderEditor();
 };
 $('addNoSchoolException').onclick=()=>{
  collectEditorDay();
@@ -513,13 +534,32 @@ $('addNoSchoolException').onclick=()=>{
  if(!date){showEditorMessage('Сначала выбери дату.','error');return}
  const list=editorExceptions();
  if(list.some(item=>item.date===date)){showEditorMessage('Для этой даты уже есть исключение.','error');return}
- list.push({date:date,type:'no-school',note:$('editorExceptionNote').value.trim()});
- list.sort((a,b)=>a.date.localeCompare(b.date));
+ const note=$('editorExceptionNote').value.trim(),type=$('editorExceptionType').value;
+ if(type==='no-school'){
+  list.push({date:date,type:'no-school',note:note});
+  editorExceptionDateMode=null;
+  renderEditorExceptions();
+  showEditorMessage('Дата добавлена как день без занятий. Не забудь сохранить расписание.','ok');
+ }else{
+  const parsed=new Date(date+'T12:00:00'),dayIndex=(parsed.getDay()+6)%7;
+  if(dayIndex>4){showEditorMessage('Особое расписание можно создавать только для учебных дней с понедельника по пятницу.','error');return}
+  const profile=getEditorProfile(),weekKey=profileWeekKeyForDate(profile,parsed),dayKey=dayKeys[dayIndex];
+  const base=(profile.weeks&&profile.weeks[weekKey]&&profile.weeks[weekKey][dayKey])||[];
+  list.push({date:date,type:'override',note:note,lessons:cloneSchedule(base)});
+  list.sort((a,b)=>a.date.localeCompare(b.date));
+  editorExceptionDateMode=date;editorDayIndex=dayIndex;editorWeekKey=weekKey;
+  renderEditor();
+  showEditorMessage('Создана копия обычного расписания на эту дату. Измени уроки и сохрани.','ok');
+ }
  $('editorExceptionDate').value='';$('editorExceptionNote').value='';
- renderEditorExceptions();showEditorMessage('Дата добавлена как день без занятий. Не забудь сохранить расписание.','ok');
+ renderEditorExceptions();
+};
+$('exitEditorException').onclick=()=>{
+ collectEditorDay();editorExceptionDateMode=null;renderEditor();
+ showEditorMessage('Возврат к обычному расписанию недели.','ok');
 };
 $('saveEditorSchedule').onclick=saveEditorSchedule;
-$('cancelEditorChanges').onclick=()=>{editorDraft=cloneSchedule(scheduleStore);editorWeekKey='A';showEditorMessage('Несохранённые изменения отменены.','ok');renderEditor()};
+$('cancelEditorChanges').onclick=()=>{editorDraft=cloneSchedule(scheduleStore);editorWeekKey='A';editorExceptionDateMode=null;showEditorMessage('Несохранённые изменения отменены.','ok');renderEditor()};
 
 function switchPage(next){
  page=next;
