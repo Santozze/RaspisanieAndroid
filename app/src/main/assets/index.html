@@ -58,47 +58,31 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 </main></div><div class="toast" id="toast"></div>
 <script>
 const dayNames=['Пн','Вт','Ср','Чт','Пт'],fullDays=['понедельник','вторник','среда','четверг','пятница'];
-const timeSlots=[
- [['14:00','14:30'],['14:40','15:15'],['15:25','16:00'],['16:10','16:45'],['16:55','17:30'],['17:35','18:10'],['18:15','18:50']],
- [['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15'],['18:20','18:55']],
- [['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15'],['18:20','18:55']],
- [['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15']],
- [['13:30','14:10'],['14:20','15:00'],['15:10','15:50'],['16:05','16:45'],['16:55','17:35'],['17:40','18:15'],['18:20','18:55']]
-];
-// [предмет, кабинет]; пары с двумя вариантами зависят от выбранной подгруппы.
-const week=[
- [
-  {name:'Разговоры о важном',room:'407'},
-  {name:'Русский язык',room:'304'},{name:'Математика',room:'407'},
-  {name:'Химия',room:'202'},{name:'Труд',room:'301'},
-  {name:'Литература',room:'304'},{name:'ОБЗР',room:'201'}
- ],
- [
-  {name:'Математика',room:'407'},{name:'История',room:'302'},
-  {name:'Физкультура'},{name:'ПрРус'},
-  {variants:[{name:'Английский язык',room:'306'},{name:'Английский язык',room:'407'}]},
-  {name:'Русский язык',room:'304'},{name:'География'}
- ],
- [
-  {variants:[{name:'Английский язык',room:'306'},{name:'Английский язык',room:'407'}]},
-  {name:'Математика',room:'407'},
-  {variants:[{name:'Информатика',room:'212'},{name:'Информатика',room:'212'}]},
-  {name:'История',room:'302'},{name:'Биология',room:'203'},
-  {name:'Физика',room:'204'},{name:'Физкультура'}
- ],
- [
-  {name:'Математика',room:'407'},{name:'Литература',room:'304'},
-  {name:'Математика',room:'407'},{name:'Русский язык',room:'304'},
-  {name:'География'},{name:'Музыка',room:'401'}
- ],
- [
-  {name:'Математика',room:'407'},
-  {variants:[{name:'Английский язык',room:'306'},{name:'Английский язык',room:'407'}]},
-  {name:'Физика',room:'204'},{name:'Физкультура'},
-  {name:'Биология',room:'203'},{name:'Химия',room:'202'},
-  {name:'История',room:'302'}
- ]
-];
+const dayKeys=['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY'];
+let timeSlots=[],week=[],scheduleStore=null;
+try{
+ const savedSchedule=localStorage.getItem('raspisanie-schedule-json');
+ if(window.ScheduleAndroid) scheduleStore=JSON.parse(ScheduleAndroid.getScheduleJson());
+ else if(savedSchedule) scheduleStore=JSON.parse(savedSchedule);
+}catch(e){console.error('Не удалось загрузить JSON расписания',e)}
+if(!scheduleStore)scheduleStore={schemaVersion:1,activeProfileId:'',profiles:[{id:'empty',name:'Расписание',shift:'',weeks:{A:{}}}]};
+function activeScheduleProfile(){
+ const profiles=scheduleStore.profiles||[];
+ return profiles.find(p=>p.id===scheduleStore.activeProfileId)||profiles[0]||null;
+}
+function rebuildScheduleArrays(){
+ const profile=activeScheduleProfile();
+ const source=profile&&profile.weeks&&profile.weeks.A?profile.weeks.A:{};
+ timeSlots=dayKeys.map(key=>(source[key]||[]).map(item=>[item.start,item.end]));
+ week=dayKeys.map(key=>(source[key]||[]).map(item=>{
+  const groups=item.groups||null;
+  return groups?{name:item.name,room:item.room,variants:[
+   groups['1']||{name:item.name,room:item.room},
+   groups['2']||{name:item.name,room:item.room}
+  ]}:{name:item.name,room:item.room};
+ }));
+}
+rebuildScheduleArrays();
 const $=id=>document.getElementById(id);
 const defaults={theme:'ios',group:2,clock24:true,countdown:true,widgetLessonCount:3};let settings={...defaults};
 try{settings={...defaults,...JSON.parse(localStorage.getItem('raspisanie-settings')||'{}')}}catch(e){}
