@@ -100,13 +100,23 @@ class ScheduleWidget : AppWidgetProvider() {
                 else -> 0L
             }
             val theme = prefs.getString("theme", "ios") ?: "ios"
-            val accent = when (theme) {
+            val custom = try { org.json.JSONObject(prefs.getString("custom_theme_json", null) ?: "") } catch (_: Exception) { null }
+            fun customColor(key: String, fallback: Int): Int = try {
+                val value = custom?.optString(key, "") ?: ""
+                if (value.matches(Regex("#[0-9a-fA-F]{6}"))) Color.parseColor(value) else fallback
+            } catch (_: Exception) { fallback }
+            val customBg = customColor("bg", Color.rgb(8, 9, 13))
+            val customSurface = customColor("surface", Color.rgb(23, 25, 31))
+            val customSurface2 = customColor("surface2", Color.rgb(32, 36, 45))
+            val customText = customColor("text", Color.WHITE)
+            val customMuted = customColor("muted", Color.LTGRAY)
+            val accent = if (custom != null) customColor("accent", Color.rgb(135, 190, 255)) else when (theme) {
                 "pink" -> Color.rgb(255, 177, 204)
                 "light" -> Color.rgb(157, 75, 111)
                 "ocean" -> Color.rgb(128, 216, 232)
                 else -> Color.rgb(135, 190, 255)
             }
-            val accentSoft = when (theme) {
+            val accentSoft = if (custom != null) customSurface2 else when (theme) {
                 "pink" -> Color.rgb(87, 56, 71)
                 "light" -> Color.rgb(245, 220, 232)
                 "ocean" -> Color.rgb(29, 61, 77)
@@ -180,8 +190,18 @@ class ScheduleWidget : AppWidgetProvider() {
                     }
                 }
 
+                views.setInt(R.id.widget_root, "setBackgroundColor", customBg)
+                val cardId = context.resources.getIdentifier("widget_card", "id", context.packageName)
+                if (cardId != 0) views.setInt(cardId, "setBackgroundColor", customSurface)
+                val laterPanelId = context.resources.getIdentifier("widget_later_panel", "id", context.packageName)
+                if (laterPanelId != 0) views.setInt(laterPanelId, "setBackgroundColor", customBg)
+                (1..7).mapNotNull { i -> context.resources.getIdentifier("widget_next_row$i", "id", context.packageName).takeIf { it != 0 } }
+                    .forEach { views.setInt(it, "setBackgroundColor", customSurface2) }
                 views.setTextColor(R.id.widget_status, accent)
-                views.setTextColor(R.id.widget_subject, Color.WHITE)
+                views.setTextColor(R.id.widget_number, customMuted)
+                views.setTextColor(R.id.widget_subject, customText)
+                views.setTextColor(R.id.widget_dayline, customMuted)
+                views.setTextColor(R.id.widget_group, customMuted)
                 views.setTextColor(R.id.widget_room, accent)
                 if (laterTitleId != 0) views.setTextColor(laterTitleId, accent)
                 (1..7).mapNotNull { i ->
