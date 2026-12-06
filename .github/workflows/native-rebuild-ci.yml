@@ -30,17 +30,17 @@ jobs:
       - name: Install Android SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "9.6.0"
+          gradle-version: "8.14.3"
       - name: Assemble native Android debug APK
         working-directory: native
         run: gradle :androidApp:assembleDebug
       - name: Run shared host tests
         working-directory: native
-        run: gradle :shared:test
+        run: gradle :shared:allTests
       - name: Upload development APK (no release)
         uses: actions/upload-artifact@v4
         with:
