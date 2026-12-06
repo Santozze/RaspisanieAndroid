@@ -1,9 +1,10 @@
-def ciBuildNumber = System.getenv('GITHUB_RUN_NUMBER')
-
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
 }
+
+def ciBuildNumber = System.getenv('GITHUB_RUN_NUMBER')
+
 android {
     namespace 'ru.sanya.raspisanie'
     compileSdk 35
