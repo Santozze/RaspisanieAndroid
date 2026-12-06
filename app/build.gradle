@@ -1,3 +1,5 @@
+def ciBuildNumber = System.getenv('GITHUB_RUN_NUMBER')
+
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
@@ -9,8 +11,8 @@ android {
         applicationId 'ru.sanya.raspisanie'
         minSdk 26
         targetSdk 35
-        versionCode 2
-        versionName '1.1'
+        versionCode ciBuildNumber ? ciBuildNumber.toInteger() : 2
+        versionName ciBuildNumber ? "1.1.${ciBuildNumber}" : '1.1-local'
     }
     signingConfigs {
         release {
