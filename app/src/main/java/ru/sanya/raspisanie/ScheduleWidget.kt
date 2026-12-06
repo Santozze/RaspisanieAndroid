@@ -91,6 +91,14 @@ class ScheduleWidget : AppWidgetProvider() {
             val secondsLeft = target?.let {
                 java.time.Duration.between(java.time.LocalDateTime.now(), java.time.LocalDateTime.of(nextDate, it)).seconds.coerceAtLeast(0)
             } ?: 0L
+            val nextBoundarySeconds = when {
+                target != null -> secondsLeft
+                isDoneForToday && lessons.isNotEmpty() -> java.time.Duration.between(
+                    java.time.LocalDateTime.now(),
+                    java.time.LocalDateTime.of(nextDate, lessons.first().start)
+                ).seconds.coerceAtLeast(0)
+                else -> 0L
+            }
             val countdown = "%02d:%02d:%02d".format(secondsLeft / 3600, (secondsLeft % 3600) / 60, secondsLeft % 60)
             val theme = prefs.getString("theme", "ios") ?: "ios"
             val accent = when (theme) {
