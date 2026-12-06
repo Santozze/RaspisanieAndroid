@@ -30,6 +30,48 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Validate timetable JSON and WebView JavaScript
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          data = json.loads(pathlib.Path("app/src/main/assets/schedule.json").read_text(encoding="utf-8"))
+          assert data.get("schemaVersion") == 1, "Unsupported schedule schema"
+          profiles = data.get("profiles") or []
+          assert profiles, "At least one timetable profile is required"
+          ids = [p.get("id") for p in profiles]
+          assert len(ids) == len(set(ids)) and data.get("activeProfileId") in ids, "Profile IDs or active profile are invalid"
+          days = ("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY")
+          for profile in profiles:
+              weeks = profile.get("weeks") or {}
+              assert isinstance(weeks.get("A"), dict), f"{profile.get('name')}: week A is missing"
+              for week_name in ("A", "B"):
+                  week = weeks.get(week_name)
+                  if week is None:
+                      continue
+                  for day in days:
+                      lessons = week.get(day, [])
+                      assert len(lessons) <= 7, f"{profile.get('name')} {day}: more than 7 lessons"
+                      prev_end = -1
+                      for i, lesson in enumerate(lessons, 1):
+                          assert lesson.get("name", "").strip(), f"{day} lesson {i}: empty subject"
+                          def minutes(value):
+                              assert re.fullmatch(r"(?:[01]\\d|2[0-3]):[0-5]\\d", value or ""), f"{day} lesson {i}: invalid time {value}"
+                              h, m = map(int, value.split(":"))
+                              return h * 60 + m
+                          start, end = minutes(lesson.get("start")), minutes(lesson.get("end"))
+                          assert start < end, f"{day} lesson {i}: start must be before end"
+                          assert start >= prev_end, f"{day} lesson {i}: overlaps previous lesson"
+                          prev_end = end
+                          for group in ("1", "2"):
+                              if lesson.get("groups"):
+                                  assert lesson["groups"].get(group, {}).get("name", "").strip(), f"{day} lesson {i}: subgroup {group} subject missing"
+          html = pathlib.Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
+          match = re.search(r"<script>([\\s\\S]*?)</script>", html)
+          assert match, "WebView JavaScript block not found"
+          pathlib.Path("webview-app.js").write_text(match.group(1), encoding="utf-8")
+          print(f"Validated {len(profiles)} profile(s) and shared timetable JSON")
+          PY
+          node --check webview-app.js
       - name: Install Android SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
