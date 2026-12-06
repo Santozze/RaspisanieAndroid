@@ -161,12 +161,12 @@ function dateFor(i){let d=new Date();d.setDate(d.getDate()+i-((d.getDay()+6)%7))
 function fmtDate(d){return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
 function timer(ms){let s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')}
 function slotMinutes(slot){const [sh,sm]=slot[0].split(':').map(Number),[eh,em]=slot[1].split(':').map(Number);return eh*60+em-(sh*60+sm)}
-function getLesson(day,index,sourceWeek){const list=sourceWeek||week;const item=list[day]?list[day][index]:null;if(!item)return null;return item.variants?item.variants[settings.group-1]:item}
-function row(day,index,sourceWeek,sourceSlots){
- const list=sourceWeek||week,slots=sourceSlots||timeSlots;
- const lesson=getLesson(day,index,list),slot=slots[day][index];
+function getLesson(day,index,sourceLessons){const list=sourceLessons||week[day]||[];const item=list[index]||null;if(!item)return null;return item.variants?item.variants[settings.group-1]:item}
+function row(day,index,sourceLessons,sourceSlots){
+ const list=sourceLessons||week[day]||[],slots=sourceSlots||timeSlots[day]||[];
+ const lesson=getLesson(day,index,list),slot=slots[index];
  if(!lesson||!slot)return '';
- return '<article class="lesson"><div><div class="lesson-time">'+showTime(slot[0])+'</div><div class="lesson-end">'+showTime(slot[1])+'</div></div><div><div class="lesson-name">'+lesson.name+'</div><div class="lesson-sub">'+(index+1)+'-й урок'+(list[day][index].variants?' · '+settings.group+' группа':'')+'</div></div>'+(lesson.room?'<div class="lesson-room">каб. '+lesson.room+'</div>':'')+'</article>';
+ return '<article class="lesson"><div><div class="lesson-time">'+showTime(slot[0])+'</div><div class="lesson-end">'+showTime(slot[1])+'</div></div><div><div class="lesson-name">'+lesson.name+'</div><div class="lesson-sub">'+(index+1)+'-й урок'+(list[index].variants?' · '+settings.group+' группа':'')+'</div></div>'+(lesson.room?'<div class="lesson-room">каб. '+lesson.room+'</div>':'')+'</article>';
 }
 function renderDayButtons(){$('dayList').innerHTML=dayNames.map((n,i)=>'<button class="day-button '+(selectedDay===i?'active':'')+'" data-day="'+i+'">'+n+'<small>'+dateFor(i).getDate()+'</small></button>').join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=Number(b.dataset.day);renderSchedule()})}
 function findNextLesson(now){
@@ -205,7 +205,7 @@ function renderSchedule(){
   $('dayTools').hidden=true;
   $('sectionTitle').innerHTML=(next&&date.toDateString()!==new Date().toDateString()?'Следующий учебный день · ':'')+dateLabel+' <span class="duration">'+(nextLesson?slotMinutes(slots[next.index])+' мин':'—')+'</span>';
   const visible=next?lessons.slice(next.index):[];
-  $('lessonList').innerHTML=visible.map((_,k)=>row(day,next.index+k,weekFromSchedule(lessons),slotsFromSchedule(slots,day))).join('')||'<div class="empty">Ближайших занятий нет.</div>';
+  $('lessonList').innerHTML=visible.map((_,k)=>row(day,next.index+k,lessons,slots)).join('')||'<div class="empty">Ближайших занятий нет.</div>';
   if(nextLesson){$('previewSubject').textContent=nextLesson.name;$('previewTime').textContent=dayNames[day]+', '+showTime(slots[next.index][0])+'–'+showTime(slots[next.index][1])}
   return;
  }
@@ -216,11 +216,9 @@ function renderSchedule(){
  $('countLabel').textContent='Длительность уроков';$('countdown').textContent='';$('homeTime').textContent='По расписанию';
  $('dayTools').hidden=false;renderDayButtons();
  $('sectionTitle').innerHTML=fullDays[day]+', '+fmtDate(date)+' <span class="duration">'+(schedule.exception&&schedule.exception.type==='no-school'?'нет занятий':'по звонкам')+'</span>';
- $('lessonList').innerHTML=lessons.map((_,k)=>row(day,k,weekFromSchedule(lessons),slotsFromSchedule(slots,day))).join('')||'<div class="empty">На этот день уроки пока не добавлены.</div>';
- if(lessons.length){$('previewSubject').textContent=getLesson(day,0,weekFromSchedule(lessons)).name;$('previewTime').textContent=dayNames[day]+', '+showTime(slots[0][0])+'–'+showTime(slots[0][1])}
+ $('lessonList').innerHTML=lessons.map((_,k)=>row(day,k,lessons,slots)).join('')||'<div class="empty">На этот день уроки пока не добавлены.</div>';
+ if(lessons.length){$('previewSubject').textContent=getLesson(day,0,lessons).name;$('previewTime').textContent=dayNames[day]+', '+showTime(slots[0][0])+'–'+showTime(slots[0][1])}
 }
-function weekFromSchedule(lessons){const result=[[],[],[],[],[]];result[selectedDay]=lessons;return result}
-function slotsFromSchedule(slots,day){const result=[[],[],[],[],[]];result[day]=slots;return result}
 function switchPage(next){
  page=next;
  $('schedulePage').style.display=(next==='today'||next==='days')?'block':'none';
