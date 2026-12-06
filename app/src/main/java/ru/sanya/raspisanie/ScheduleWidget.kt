@@ -44,7 +44,7 @@ class ScheduleWidget : AppWidgetProvider() {
             val todayIndex = todayLessons.indexOfFirst { now < it.end }
             val isDoneForToday = todayIndex < 0
             val nextDate = if (!isDoneForToday) today else {
-                (1L..7L).map { today.plusDays(it) }.firstOrNull { date ->
+                (1L..31L).map { today.plusDays(it) }.firstOrNull { date ->
                     ScheduleData.lessonsFor(schedule, date).isNotEmpty()
                 } ?: today
             }
