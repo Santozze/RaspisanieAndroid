@@ -92,7 +92,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
  </section>
  <section class="settings-card">
   <h3 class="settings-title">Выходные и праздники</h3>
-  <p class="settings-caption">Для выбранного профиля можно отметить даты без занятий. Главный экран и виджет пропустят эти дни.</p>
+  <p class="settings-caption">Для выбранного профиля можно отметить выходной или задать отдельное расписание на дату — например, при замене уроков.</p>
   <div class="editor-fields"><div class="editor-field"><label>Дата</label><input type="date" id="editorExceptionDate"></div><div class="editor-field"><label>Причина / название</label><input id="editorExceptionNote" maxlength="50" placeholder="Например, праздник или замена"></div></div>
   <div class="setting-row"><div class="setting-copy"><div class="setting-label">Тип исключения</div><div class="setting-help">Выходной или особое расписание на дату</div></div><select class="setting-select" id="editorExceptionType"><option value="no-school">Занятий нет</option><option value="override">Особое расписание</option></select></div>
   <button class="primary-button" id="addNoSchoolException">Добавить дату</button>
@@ -538,7 +538,7 @@ $('addNoSchoolException').onclick=()=>{
  if(type==='no-school'){
   list.push({date:date,type:'no-school',note:note});
   editorExceptionDateMode=null;
-  renderEditorExceptions();
+  renderEditor();
   showEditorMessage('Дата добавлена как день без занятий. Не забудь сохранить расписание.','ok');
  }else{
   const parsed=new Date(date+'T12:00:00'),dayIndex=(parsed.getDay()+6)%7;
