@@ -14,6 +14,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.TextStyle
 import java.util.Locale
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -38,16 +40,16 @@ class ScheduleWidget : AppWidgetProvider() {
             // Today's card must stay "ГОТОВО / На сегодня" after the final lesson.
             // The right-hand "ПОТОМ" column can then preview the next school day.
             val schedule = ScheduleData.load(context)
-            val todayLessons = schedule.week[today.dayOfWeek].orEmpty().map { it.forGroup(group) }
+            val todayLessons = ScheduleData.lessonsFor(schedule, today).map { it.forGroup(group) }
             val todayIndex = todayLessons.indexOfFirst { now < it.end }
             val isDoneForToday = todayIndex < 0
             val nextDate = if (!isDoneForToday) today else {
                 (1L..7L).map { today.plusDays(it) }.firstOrNull { date ->
-                    schedule.week[date.dayOfWeek].orEmpty().isNotEmpty()
+                    ScheduleData.lessonsFor(schedule, date).isNotEmpty()
                 } ?: today
             }
             val lessons = if (nextDate == today) todayLessons
-                else schedule.week[nextDate.dayOfWeek].orEmpty().map { it.forGroup(group) }
+                else ScheduleData.lessonsFor(schedule, nextDate).map { it.forGroup(group) }
             val nextIndex = if (nextDate == today) todayIndex else 0
             val current = if (isDoneForToday) null else lessons.getOrNull(nextIndex)
             val active = current != null && nextDate == today && now >= current.start
@@ -160,11 +162,20 @@ data class LessonSlot(
     }
 }
 
+data class ScheduleException(
+    val noSchool: Boolean,
+    val lessons: List<LessonSlot> = emptyList()
+)
+
 data class ScheduleState(
     val activeProfileId: String,
     val profileName: String,
     val shift: String,
-    val week: Map<DayOfWeek, List<LessonSlot>>
+    val weekMode: String,
+    val anchorDate: LocalDate,
+    val weekA: Map<DayOfWeek, List<LessonSlot>>,
+    val weekB: Map<DayOfWeek, List<LessonSlot>>,
+    val exceptions: Map<LocalDate, ScheduleException>
 )
 
 object ScheduleData {
@@ -191,15 +202,13 @@ object ScheduleData {
     }
 
     fun load(context: Context): ScheduleState {
-        val raw = raw(context)
-        val errors = validateJson(raw)
-        if (errors.isNotEmpty()) {
-            val fallback = context.assets.open("schedule.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val fallbackErrors = validateJson(fallback)
-            check(fallbackErrors.isEmpty()) { "Bundled schedule is invalid: ${fallbackErrors.joinToString()}" }
-            return parse(fallback)
-        }
-        return parse(raw)
+        val current = raw(context)
+        val errors = validateJson(current)
+        if (errors.isEmpty()) return parse(current)
+        val fallback = context.assets.open("schedule.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val fallbackErrors = validateJson(fallback)
+        check(fallbackErrors.isEmpty()) { "Bundled schedule is invalid: ${fallbackErrors.joinToString()}" }
+        return parse(fallback)
     }
 
     fun validateJson(json: String): List<String> {
@@ -237,41 +246,33 @@ object ScheduleData {
                 if (mode == "alternate" && weeks.optJSONObject("B") == null) {
                     errors += "В профиле $name включены чередующиеся недели, но неделя B не заполнена."
                 }
+                if (mode == "alternate" && parseDate(profile.optString("anchorDate", "")) == null) {
+                    errors += "В профиле $name укажи дату начала чередования недель."
+                }
                 listOf("A", "B").forEach { weekKey ->
                     val week = weeks.optJSONObject(weekKey) ?: return@forEach
-                    dayNames.forEachIndexed { dayIndex, dayKey ->
-                        val lessons = week.optJSONArray(dayKey) ?: JSONArray()
-                        if (lessons.length() > 7) errors += "$name: в $dayKey больше 7 уроков (неделя $weekKey)."
-                        var previousEnd: LocalTime? = null
-                        for (i in 0 until lessons.length()) {
-                            val lesson = lessons.optJSONObject(i)
-                            if (lesson == null) {
-                                errors += "$name: урок ${i + 1} в $dayKey имеет неверный формат."
-                                continue
-                            }
-                            val lessonName = lesson.optString("name", "").trim()
-                            if (lessonName.isEmpty()) errors += "$name: пустое название урока ${i + 1} в $dayKey."
-                            val start = parseTime(lesson.optString("start", ""))
-                            val end = parseTime(lesson.optString("end", ""))
-                            if (start == null || end == null) {
-                                errors += "$name: неверное время урока ${i + 1} в $dayKey. Используй ЧЧ:ММ."
-                                continue
-                            }
-                            if (!start.isBefore(end)) errors += "$name: начало урока ${i + 1} должно быть раньше окончания."
-                            if (previousEnd != null && start.isBefore(previousEnd)) {
-                                errors += "$name: уроки пересекаются в $dayKey около урока ${i + 1}."
-                            }
-                            previousEnd = end
-                            val groups = lesson.optJSONObject("groups")
-                            if (groups != null) {
-                                for (group in 1..2) {
-                                    val variant = groups.optJSONObject(group.toString())
-                                    if (variant == null || variant.optString("name", "").trim().isEmpty()) {
-                                        errors += "$name: у урока ${i + 1} в $dayKey не настроена подгруппа $group."
-                                    }
-                                }
-                            }
-                        }
+                    dayNames.forEach { dayKey ->
+                        validateLessonArray(name, "$dayKey (неделя $weekKey)", week.optJSONArray(dayKey) ?: JSONArray(), errors)
+                    }
+                }
+                val exceptions = profile.optJSONArray("exceptions") ?: JSONArray()
+                val exceptionDates = mutableSetOf<LocalDate>()
+                for (i in 0 until exceptions.length()) {
+                    val exception = exceptions.optJSONObject(i)
+                    if (exception == null) {
+                        errors += "$name: исключение №${i + 1} имеет неверный формат."
+                        continue
+                    }
+                    val date = parseDate(exception.optString("date", ""))
+                    if (date == null) {
+                        errors += "$name: исключение №${i + 1} имеет неверную дату."
+                        continue
+                    }
+                    if (!exceptionDates.add(date)) errors += "$name: дата $date добавлена в исключения дважды."
+                    when (exception.optString("type", "")) {
+                        "no-school" -> Unit
+                        "override" -> validateLessonArray(name, "особое расписание $date", exception.optJSONArray("lessons") ?: JSONArray(), errors)
+                        else -> errors += "$name: неизвестный тип исключения для даты $date."
                     }
                 }
             }
@@ -282,8 +283,81 @@ object ScheduleData {
         return errors.distinct()
     }
 
+    private fun validateLessonArray(profileName: String, dayLabel: String, lessons: JSONArray, errors: MutableList<String>) {
+        if (lessons.length() > 7) errors += "$profileName: в $dayLabel больше 7 уроков."
+        var previousEnd: LocalTime? = null
+        for (i in 0 until lessons.length()) {
+            val lesson = lessons.optJSONObject(i)
+            if (lesson == null) {
+                errors += "$profileName: урок ${i + 1} в $dayLabel имеет неверный формат."
+                continue
+            }
+            val name = lesson.optString("name", "").trim()
+            if (name.isEmpty()) errors += "$profileName: пустое название урока ${i + 1} в $dayLabel."
+            val start = parseTime(lesson.optString("start", ""))
+            val end = parseTime(lesson.optString("end", ""))
+            if (start == null || end == null) {
+                errors += "$profileName: неверное время урока ${i + 1} в $dayLabel. Используй ЧЧ:ММ."
+                continue
+            }
+            if (!start.isBefore(end)) errors += "$profileName: начало урока ${i + 1} в $dayLabel должно быть раньше окончания."
+            if (previousEnd != null && start.isBefore(previousEnd)) {
+                errors += "$profileName: уроки пересекаются в $dayLabel около урока ${i + 1}."
+            }
+            previousEnd = end
+            val groups = lesson.optJSONObject("groups")
+            if (groups != null) {
+                for (group in 1..2) {
+                    val variant = groups.optJSONObject(group.toString())
+                    if (variant == null || variant.optString("name", "").trim().isEmpty()) {
+                        errors += "$profileName: у урока ${i + 1} в $dayLabel не настроена подгруппа $group."
+                    }
+                }
+            }
+        }
+    }
+
     private fun parseTime(value: String): LocalTime? =
         try { LocalTime.parse(value) } catch (_: Exception) { null }
+
+    private fun parseDate(value: String): LocalDate? =
+        try { LocalDate.parse(value) } catch (_: Exception) { null }
+
+    private fun parseLessons(jsonLessons: JSONArray?): List<LessonSlot> {
+        if (jsonLessons == null) return emptyList()
+        val result = mutableListOf<LessonSlot>()
+        for (i in 0 until jsonLessons.length()) {
+            val item = jsonLessons.getJSONObject(i)
+            val groupObject = item.optJSONObject("groups")
+            val groups = mutableMapOf<Int, Pair<String, String?>>()
+            if (groupObject != null) {
+                for (group in 1..2) {
+                    val variant = groupObject.optJSONObject(group.toString())
+                    if (variant != null) {
+                        groups[group] = variant.optString("name") to variant.optString("room").takeIf { it.isNotBlank() }
+                    }
+                }
+            }
+            result += LessonSlot(
+                id = item.optString("id", "lesson-${i + 1}"),
+                number = i + 1,
+                name = item.optString("name"),
+                room = item.optString("room").takeIf { it.isNotBlank() },
+                start = LocalTime.parse(item.getString("start")),
+                end = LocalTime.parse(item.getString("end")),
+                subgroupNames = groups
+            )
+        }
+        return result
+    }
+
+    private fun parseWeek(jsonWeek: JSONObject?): Map<DayOfWeek, List<LessonSlot>> {
+        val result = linkedMapOf<DayOfWeek, List<LessonSlot>>()
+        dayNames.forEachIndexed { index, key ->
+            result[dayEnums[index]] = parseLessons(jsonWeek?.optJSONArray(key))
+        }
+        return result
+    }
 
     private fun parse(json: String): ScheduleState {
         val root = JSONObject(json)
@@ -297,40 +371,39 @@ object ScheduleData {
                 break
             }
         }
-        val weekA = profile.getJSONObject("weeks").getJSONObject("A")
-        val result = linkedMapOf<DayOfWeek, List<LessonSlot>>()
-        dayNames.forEachIndexed { dayIndex, dayName ->
-            val jsonLessons = weekA.optJSONArray(dayName) ?: JSONArray()
-            val dayLessons = mutableListOf<LessonSlot>()
-            for (i in 0 until jsonLessons.length()) {
-                val item = jsonLessons.getJSONObject(i)
-                val groupObject = item.optJSONObject("groups")
-                val groups = mutableMapOf<Int, Pair<String, String?>>()
-                if (groupObject != null) {
-                    for (group in 1..2) {
-                        val variant = groupObject.optJSONObject(group.toString())
-                        if (variant != null) {
-                            groups[group] = variant.optString("name") to variant.optString("room").takeIf { it.isNotBlank() }
-                        }
-                    }
-                }
-                dayLessons += LessonSlot(
-                    id = item.optString("id", "${dayName.lowercase()}-${i + 1}"),
-                    number = i + 1,
-                    name = item.optString("name"),
-                    room = item.optString("room").takeIf { it.isNotBlank() },
-                    start = LocalTime.parse(item.getString("start")),
-                    end = LocalTime.parse(item.getString("end")),
-                    subgroupNames = groups
-                )
-            }
-            result[dayEnums[dayIndex]] = dayLessons
+        val weeks = profile.getJSONObject("weeks")
+        val exceptions = linkedMapOf<LocalDate, ScheduleException>()
+        val exceptionArray = profile.optJSONArray("exceptions") ?: JSONArray()
+        for (i in 0 until exceptionArray.length()) {
+            val item = exceptionArray.getJSONObject(i)
+            val date = LocalDate.parse(item.getString("date"))
+            val noSchool = item.optString("type") == "no-school"
+            val lessons = if (noSchool) emptyList() else parseLessons(item.optJSONArray("lessons"))
+            exceptions[date] = ScheduleException(noSchool, lessons)
         }
+        val anchor = parseDate(profile.optString("anchorDate", "")) ?: LocalDate.of(2026, 9, 1)
         return ScheduleState(
             activeProfileId = profile.optString("id"),
             profileName = profile.optString("name", "Расписание"),
             shift = profile.optString("shift", ""),
-            week = result
+            weekMode = profile.optString("weekMode", "same"),
+            anchorDate = anchor,
+            weekA = parseWeek(weeks.optJSONObject("A")),
+            weekB = parseWeek(weeks.optJSONObject("B")),
+            exceptions = exceptions
         )
+    }
+
+    fun lessonsFor(schedule: ScheduleState, date: LocalDate): List<LessonSlot> {
+        val exception = schedule.exceptions[date]
+        if (exception != null) return if (exception.noSchool) emptyList() else exception.lessons
+        if (date.dayOfWeek !in dayEnums) return emptyList()
+        if (schedule.weekMode != "alternate") return schedule.weekA[date.dayOfWeek].orEmpty()
+        val anchorMonday = schedule.anchorDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val dateMonday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val weekOffset = ChronoUnit.WEEKS.between(anchorMonday, dateMonday)
+        val isWeekA = Math.floorMod(weekOffset, 2L) == 0L
+        val source = if (isWeekA) schedule.weekA else schedule.weekB
+        return source[date.dayOfWeek].orEmpty()
     }
 }
