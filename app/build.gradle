@@ -13,7 +13,7 @@ android {
         minSdk 26
         targetSdk 35
         versionCode ciBuildNumber ? ciBuildNumber.toInteger() : 2
-        versionName ciBuildNumber ? "1.1.${ciBuildNumber}" : '1.1-local'
+        versionName ciBuildNumber ? "2.0.0" : '2.0.0-local'
     }
     signingConfigs {
         release {
