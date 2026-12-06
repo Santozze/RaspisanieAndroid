@@ -4,6 +4,8 @@
 
 # Расписание
 
+**Текущий стабильный релиз: 2.0.0** · [Скачать APK](https://github.com/Santozze/RaspisanieAndroid/releases/latest) · [История изменений](CHANGELOG.md)
+
 **Открытый Android-проект, который можно настроить под свой класс, группу или личный график.**  
 *An open-source Android timetable you can adapt to your own class, group, or routine.*
 
@@ -80,6 +82,7 @@ APK появится в `app/build/outputs/apk/debug/app-debug.apk`. GitHub Acti
 │       ├── java/.../ScheduleWidget.kt # Данные и логика виджета
 │       └── res/                    # Иконка, тема, ресурсы виджета
 ├── docs/assets/                    # Иллюстрации для README
+├── CHANGELOG.md                    # История версий и изменений
 ├── CUSTOMIZATION.md                # Как изменить расписание
 ├── CONTRIBUTING.md                 # Как предложить улучшения
 └── LICENSE                         # MIT
@@ -106,6 +109,8 @@ APK появится в `app/build/outputs/apk/debug/app-debug.apk`. GitHub Acti
 
 ## 🇬🇧 English
 
+**Current stable release: 2.0.0** · [Download APK](https://github.com/Santozze/RaspisanieAndroid/releases/latest) · [Changelog](CHANGELOG.md)
+
 **Расписание** is an open-source Android timetable app and home-screen widget. Adapt it to your class, edit subjects and lesson times, choose an appearance, and build your own version.
 
 The repository includes a sample timetable for **class 8D, afternoon shift**. It is only a starting point and can be replaced completely.
@@ -119,7 +124,7 @@ The repository includes a sample timetable for **class 8D, afternoon shift**. It
 - an in-app lesson editor with add, delete, reorder, room, and time editing;
 - multiple timetable profiles for different classes or groups;
 - alternating A/B weeks with a configurable anchor date;
-- calendar exceptions for holidays and non-school days;
+- calendar exceptions for holidays, non-school days, and date-specific replacement timetables;
 - subgroup, 12/24-hour clock, theme, and widget lesson-count settings;
 - JSON import and export for all profiles;
 - three adaptive Android widget sizes: small, medium, and large;
