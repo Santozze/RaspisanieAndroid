@@ -8,6 +8,7 @@
     android:background="@drawable/widget_background">
 
     <LinearLayout
+        android:id="@+id/widget_card"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="0.95"
@@ -44,7 +45,7 @@
             android:layout_marginTop="3dp" android:text="Подгруппа 2" android:textColor="#AFA3AF" android:textSize="9sp"/>
     </LinearLayout>
 
-    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+    <LinearLayout android:id="@+id/widget_later_panel" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
         android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="2dp" android:paddingEnd="2dp">
         <TextView android:id="@+id/widget_later_title" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="ПОТОМ" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.08"/>
