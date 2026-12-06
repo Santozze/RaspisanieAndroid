@@ -13,12 +13,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: native-rebuild-${{ github.ref }}
+  group: native-rebuild-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: true
 
 jobs:
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,10 +38,10 @@ jobs:
           gradle-version: "8.14.3"
       - name: Assemble native Android debug APK
         working-directory: native
-        run: gradle :androidApp:assembleDebug
+        run: gradle --no-daemon --max-workers=2 --stacktrace :androidApp:assembleDebug
       - name: Run shared host tests
         working-directory: native
-        run: gradle :shared:allTests
+        run: gradle --no-daemon --max-workers=2 --stacktrace :shared:allTests
       - name: Upload development APK (no release)
         uses: actions/upload-artifact@v4
         with:
