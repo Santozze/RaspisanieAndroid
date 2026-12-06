@@ -86,7 +86,7 @@ class ScheduleWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_room, current?.room?.let { "каб. $it" } ?: "")
                 views.setViewVisibility(R.id.widget_room, if (current?.room == null) View.GONE else View.VISIBLE)
                 views.setTextViewText(R.id.widget_dayline, current?.let { (if (active) "До конца " else "До урока ") + countdown + " · $dayName ${it.start}" } ?: "Можно отдыхать")
-                views.setTextViewText(R.id.widget_group, "Подгруппа $group")
+                views.setTextViewText(R.id.widget_group, "${schedule.profileName} · группа $group")
                 views.setTextViewText(R.id.widget_later_title, "ПОТОМ")
 
                 val rowIds = (1..7).mapNotNull { index ->
