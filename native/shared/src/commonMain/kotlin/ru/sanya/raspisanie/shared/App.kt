@@ -12,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+const val APP_BRAND = "Расписание"
+
 @Composable
 fun App() {
     MaterialTheme {
@@ -21,7 +23,7 @@ fun App() {
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("РАСПИСАНИЕ", style = MaterialTheme.typography.labelLarge)
+                Text(APP_BRAND.uppercase(), style = MaterialTheme.typography.labelLarge)
                 Text(
                     "Новая версия начинается здесь",
                     style = MaterialTheme.typography.headlineMedium,
