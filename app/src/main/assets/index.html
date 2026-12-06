@@ -156,6 +156,37 @@ button:active{transform:scale(.965)}
 @keyframes loaderDot{from{transform:translateY(0);opacity:.35}to{transform:translateY(-5px);opacity:1}}
 @media(max-width:420px){.app{padding-left:14px;padding-right:14px}.topbar{margin-bottom:22px}.brand{font-size:19px}.profile-chip{gap:7px;padding-right:8px}.profile-chip-copy strong{font-size:12px}.profile-avatar{width:32px;height:32px;flex-basis:32px}.hero{padding:22px 18px 19px;border-radius:25px}.profile-identity-card{gap:10px;padding:16px}.profile-identity-avatar{width:49px;height:49px;flex-basis:49px;border-radius:17px}.profile-identity-copy h2{font-size:18px}.profile-class-badge{font-size:10px;padding:6px 7px}.profile-menu-card{align-items:flex-start;flex-direction:column}.profile-menu-action{width:100%;justify-content:space-between}.profile-name-fields{grid-template-columns:1fr}.profile-name-fields .full-field{grid-column:auto}.lesson{grid-template-columns:69px minmax(0,1fr) auto;gap:8px;padding:12px 10px 12px 12px}.lesson-name{font-size:14px}.lesson-room{font-size:10px;padding:6px 7px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+ 
+/* Branded selectors and time picker sheets */
+.custom-select-wrap{position:relative;display:block;width:clamp(128px,42%,205px);min-width:0;max-width:60%;flex:0 1 auto}
+.custom-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.custom-select-trigger .custom-select-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.custom-select-trigger .custom-select-arrow{font-size:17px;color:var(--accent);line-height:1;flex:0 0 auto;transition:transform .2s}
+.custom-select-trigger[aria-expanded=true] .custom-select-arrow{transform:rotate(180deg)}
+.native-select-source{display:none!important}
+.select-picker-overlay,.time-picker-overlay{position:fixed;inset:0;z-index:1100;display:none;align-items:center;justify-content:center;padding:18px;background:#0009;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.select-picker-overlay.open,.time-picker-overlay.open{display:flex}
+.select-picker-dialog,.time-picker-dialog{width:min(100%,390px);max-height:min(86dvh,680px);overflow:auto;border:1px solid var(--line);border-radius:26px;background:var(--surface);color:var(--text);box-shadow:0 25px 85px #0009;animation:datePickerIn .2s var(--ease-out) both}
+.picker-dialog-head{padding:21px 22px 15px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.picker-dialog-head h2{font-size:23px;font-weight:950;letter-spacing:-.7px;margin:6px 0 0}
+.select-picker-options{display:grid;gap:6px;padding:12px}
+.select-picker-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:1px solid transparent;border-radius:14px;padding:13px 14px;background:var(--surface2);color:var(--text);text-align:left;font-size:14px;font-weight:800}
+.select-picker-option.selected{background:var(--soft);border-color:var(--line);color:var(--accent)}
+.select-picker-option .option-check{color:var(--accent);font-size:16px}
+.picker-dialog-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px 16px;border-top:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+.time-picker-display{display:flex;align-items:center;justify-content:center;gap:15px;padding:22px 15px 15px}
+.time-wheel{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:88px}
+.time-wheel button{width:44px;height:36px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--accent);font-size:18px;font-weight:900}
+.time-wheel strong{font-size:49px;line-height:1;font-weight:950;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.time-wheel span{font-size:8px;letter-spacing:1.6px;color:var(--muted);font-weight:950}
+.time-separator{font-size:42px;font-weight:950;color:var(--accent);margin-top:-3px}
+.time-minute-presets{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:0 18px 18px}
+.time-minute-presets button{border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--muted);padding:9px 3px;font-size:11px;font-weight:850}
+.time-minute-presets button.selected{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.custom-time-wrap{display:flex;align-items:center;gap:8px}
+.custom-time-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:var(--surface2);color:var(--text);font:inherit;font-weight:850;font-variant-numeric:tabular-nums;text-align:left}
+.custom-time-trigger span:last-child{font-size:17px;color:var(--accent)}
+@media(max-width:390px){.custom-select-wrap{width:48%;max-width:52%}.time-wheel strong{font-size:43px}.time-minute-presets{padding-inline:12px;gap:5px}}
 </style></head>
 <body data-theme="ios"><div class="app" id="appShell">
 <header class="topbar">
@@ -267,6 +298,25 @@ button:active{transform:scale(.965)}
  <div class="splash-content"><div class="splash-logo"><span></span><span></span><span></span><span></span></div><div class="splash-brand">РАСПИСАНИЕ</div><div class="splash-greeting" id="splashGreeting">Доброе утро</div><div class="splash-subtitle">Настраиваем твой учебный день</div><div class="splash-loader"><i></i><i></i><i></i></div></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="select-picker-overlay" id="selectPickerOverlay" aria-hidden="true">
+ <section class="select-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="selectPickerTitle">
+  <div class="picker-dialog-head"><div class="settings-overline">ВЫБОР ПАРАМЕТРА</div><h2 id="selectPickerTitle">Выбери вариант</h2></div>
+  <div class="select-picker-options" id="selectPickerOptions"></div>
+  <div class="picker-dialog-footer"><button type="button" class="date-picker-text-action" id="selectPickerCancel">Отмена</button></div>
+ </section>
+</div>
+<div class="time-picker-overlay" id="timePickerOverlay" aria-hidden="true">
+ <section class="time-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="timePickerTitle">
+  <div class="picker-dialog-head"><div class="settings-overline">РЕДАКТОР РАСПИСАНИЯ</div><h2 id="timePickerTitle">Время урока</h2></div>
+  <div class="time-picker-display">
+   <div class="time-wheel"><button type="button" id="timeHourUp" aria-label="Увеличить часы">＋</button><strong id="timeHourValue">08</strong><span>ЧАСЫ</span><button type="button" id="timeHourDown" aria-label="Уменьшить часы">−</button></div>
+   <div class="time-separator">:</div>
+   <div class="time-wheel"><button type="button" id="timeMinuteUp" aria-label="Увеличить минуты">＋</button><strong id="timeMinuteValue">00</strong><span>МИНУТЫ</span><button type="button" id="timeMinuteDown" aria-label="Уменьшить минуты">−</button></div>
+  </div>
+  <div class="time-minute-presets" id="timeMinutePresets"></div>
+  <div class="picker-dialog-footer"><button type="button" class="date-picker-text-action" id="timePickerCancel">Отмена</button><button type="button" class="date-picker-confirm" id="timePickerConfirm">Сохранить время</button></div>
+ </section>
+</div>
 <div class="date-picker-overlay" id="datePickerOverlay" aria-hidden="true">
  <section class="date-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="datePickerTitle">
   <div class="date-picker-head">
@@ -311,6 +361,25 @@ $('datePickerCancel').onclick=closeDatePicker;
 $('datePickerOverlay').onclick=event=>{if(event.target===$('datePickerOverlay'))closeDatePicker()};
 $('datePickerConfirm').onclick=()=>{if(!datePickerState.target)return;$(datePickerState.target).value=datePickerState.selected;updateDatePickerButtons();closeDatePicker()};
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('datePickerOverlay').classList.contains('open'))closeDatePicker()});
+let activeSelectElement=null,activeTimeInput=null;
+const timePickerState={hour:8,minute:0};
+function syncCustomSelect(select){if(!select)return;const button=$(select.id+'CustomButton');if(!button)return;const opt=select.selectedOptions&&select.selectedOptions[0];button.querySelector('.custom-select-label').textContent=opt?opt.textContent:'Выбрать';button.disabled=select.disabled;button.setAttribute('aria-expanded','false')}
+function syncCustomSelects(){document.querySelectorAll('select[data-custom-enhanced="true"]').forEach(syncCustomSelect)}
+function enhanceSelects(){document.querySelectorAll('select').forEach(select=>{if(select.dataset.customEnhanced==='true')return;select.dataset.customEnhanced='true';const wrap=document.createElement('div');wrap.className='custom-select-wrap';const button=document.createElement('button');button.type='button';button.className='setting-select custom-select-trigger';button.id=select.id+'CustomButton';button.innerHTML='<span class="custom-select-label"></span><span class="custom-select-arrow">⌄</span>';select.classList.add('native-select-source');select.parentNode.insertBefore(wrap,select);wrap.appendChild(button);wrap.appendChild(select);button.onclick=()=>openSelectPicker(select);select.addEventListener('change',()=>syncCustomSelect(select));syncCustomSelect(select)})}
+function openSelectPicker(select){if(!select||select.disabled)return;activeSelectElement=select;const label=select.closest('.setting-row')?.querySelector('.setting-label')?.textContent||'Выбери вариант';$('selectPickerTitle').textContent=label;const selected=select.value;$('selectPickerOptions').innerHTML=Array.from(select.options).map(option=>'<button type="button" class="select-picker-option '+(option.value===selected?'selected':'')+'" data-select-value="'+escapeEditorValue(option.value)+'"><span>'+escapeEditorValue(option.textContent)+'</span><span class="option-check">'+(option.value===selected?'✓':'')+'</span></button>').join('');$('selectPickerOptions').querySelectorAll('[data-select-value]').forEach(button=>button.onclick=()=>{if(!activeSelectElement)return;activeSelectElement.value=button.dataset.selectValue;activeSelectElement.dispatchEvent(new Event('change',{bubbles:true}));syncCustomSelect(activeSelectElement);closeSelectPicker()});$('selectPickerOverlay').classList.add('open');$('selectPickerOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';const trigger=$(select.id+'CustomButton');if(trigger)trigger.setAttribute('aria-expanded','true')}
+function closeSelectPicker(){if(activeSelectElement){const trigger=$(activeSelectElement.id+'CustomButton');if(trigger)trigger.setAttribute('aria-expanded','false')}activeSelectElement=null;$('selectPickerOverlay').classList.remove('open');$('selectPickerOverlay').setAttribute('aria-hidden','true');if(!$('datePickerOverlay').classList.contains('open')&&!$('timePickerOverlay').classList.contains('open'))document.body.style.overflow=''}
+$('selectPickerCancel').onclick=closeSelectPicker;$('selectPickerOverlay').onclick=event=>{if(event.target===$('selectPickerOverlay'))closeSelectPicker()};
+function timePickerControl(field,value){const safe=escapeEditorValue(value||'08:00');return '<div class="custom-time-wrap"><button type="button" class="custom-time-trigger" data-time-target="'+field+'"><span>'+safe+'</span><span>◷</span></button><input type="hidden" data-field="'+field+'" value="'+safe+'"></div>'}
+function renderTimePicker(){const hour=String(timePickerState.hour).padStart(2,'0'),minute=String(timePickerState.minute).padStart(2,'0');$('timeHourValue').textContent=hour;$('timeMinuteValue').textContent=minute;$('timeMinutePresets').innerHTML=[0,5,10,15,20,25,30,35,40,45,50,55].map(m=>'<button type="button" data-minute="'+m+'" class="'+(m===timePickerState.minute?'selected':'')+'">'+String(m).padStart(2,'0')+'</button>').join('');$('timeMinutePresets').querySelectorAll('[data-minute]').forEach(b=>b.onclick=()=>{timePickerState.minute=Number(b.dataset.minute);renderTimePicker()})}
+function openTimePicker(button){const card=button.closest('.editor-lesson-card'),field=button.dataset.timeTarget;activeTimeInput=card?.querySelector('[data-field="'+field+'"]');if(!activeTimeInput)return;const parts=activeTimeInput.value.split(':').map(Number);timePickerState.hour=Number.isFinite(parts[0])?Math.max(0,Math.min(23,parts[0])):8;timePickerState.minute=Number.isFinite(parts[1])?Math.max(0,Math.min(59,parts[1])):0;$('timePickerTitle').textContent=field==='start'?'Начало урока':'Окончание урока';renderTimePicker();$('timePickerOverlay').classList.add('open');$('timePickerOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
+function closeTimePicker(){$('timePickerOverlay').classList.remove('open');$('timePickerOverlay').setAttribute('aria-hidden','true');activeTimeInput=null;if(!$('datePickerOverlay').classList.contains('open')&&!$('selectPickerOverlay').classList.contains('open'))document.body.style.overflow=''}
+function changeTimeValue(unit,delta){if(unit==='hour')timePickerState.hour=(timePickerState.hour+delta+24)%24;else timePickerState.minute=(timePickerState.minute+delta+60)%60;renderTimePicker()}
+$('timeHourUp').onclick=()=>changeTimeValue('hour',1);$('timeHourDown').onclick=()=>changeTimeValue('hour',-1);$('timeMinuteUp').onclick=()=>changeTimeValue('minute',5);$('timeMinuteDown').onclick=()=>changeTimeValue('minute',-5);
+$('timePickerCancel').onclick=closeTimePicker;$('timePickerOverlay').onclick=event=>{if(event.target===$('timePickerOverlay'))closeTimePicker()};
+$('timePickerConfirm').onclick=()=>{if(activeTimeInput){const value=String(timePickerState.hour).padStart(2,'0')+':'+String(timePickerState.minute).padStart(2,'0');activeTimeInput.value=value;const button=activeTimeInput.previousElementSibling;if(button&&button.classList.contains('custom-time-trigger'))button.querySelector('span').textContent=value}closeTimePicker()};
+$('editorLessons').addEventListener('click',event=>{const button=event.target.closest('[data-time-target]');if(button)openTimePicker(button)});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){if($('selectPickerOverlay').classList.contains('open'))closeSelectPicker();if($('timePickerOverlay').classList.contains('open'))closeTimePicker()}});
+
 let timeSlots=[],week=[],scheduleStore=null;
 try{
  const savedSchedule=localStorage.getItem('raspisanie-schedule-json');
@@ -389,7 +458,7 @@ function updateProfileIdentity(){const profile=activeScheduleProfile(),className
 function savePersonalProfile(){personalProfile={firstName:$('personalFirstName').value.trim(),lastName:$('personalLastName').value.trim(),nickname:$('personalNickname').value.trim()};localStorage.setItem('raspisanie-personal-profile',JSON.stringify(personalProfile));updateProfileIdentity();toast('Профиль сохранён')}
 let page='today',selectedDay=Math.min((new Date().getDay()+6)%7,4);
 function saveSettings(){localStorage.setItem('raspisanie-settings',JSON.stringify(settings));try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme==='custom'?'ios':settings.theme);ScheduleAndroid.setCustomTheme(settings.theme==='custom'&&selectedCustomTheme()?JSON.stringify(selectedCustomTheme().colors):'');ScheduleAndroid.setGroup(settings.group);ScheduleAndroid.setWidgetLessonCount(settings.widgetLessonCount)}}catch(e){}}
-function applySettings(){document.body.dataset.theme=settings.theme==='custom'?'ios':settings.theme;if(settings.theme==='custom'){const t=selectedCustomTheme();if(t)applyCustomColors(t.colors)}else{['--bg','--surface','--surface2','--surface3','--text','--muted','--accent','--soft','--line'].forEach(k=>document.documentElement.style.removeProperty(k))}document.querySelectorAll('[data-theme-choice]').forEach(b=>{let on=b.dataset.themeChoice===settings.theme;b.classList.toggle('selected',on);b.querySelector('.theme-check').textContent=on?'✓':''});if($('groupButton'))$('groupButton').textContent='Подгруппа '+settings.group;document.querySelectorAll('[data-group]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.group)===settings.group));$('timeSwitch').setAttribute('aria-checked',String(settings.clock24));$('countSwitch').setAttribute('aria-checked',String(settings.countdown));$('widgetLessonCount').value=String(settings.widgetLessonCount)}
+function applySettings(){document.body.dataset.theme=settings.theme==='custom'?'ios':settings.theme;if(settings.theme==='custom'){const t=selectedCustomTheme();if(t)applyCustomColors(t.colors)}else{['--bg','--surface','--surface2','--surface3','--text','--muted','--accent','--soft','--line'].forEach(k=>document.documentElement.style.removeProperty(k))}document.querySelectorAll('[data-theme-choice]').forEach(b=>{let on=b.dataset.themeChoice===settings.theme;b.classList.toggle('selected',on);b.querySelector('.theme-check').textContent=on?'✓':''});if($('groupButton'))$('groupButton').textContent='Подгруппа '+settings.group;document.querySelectorAll('[data-group]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.group)===settings.group));$('timeSwitch').setAttribute('aria-checked',String(settings.clock24));$('countSwitch').setAttribute('aria-checked',String(settings.countdown));$('widgetLessonCount').value=String(settings.widgetLessonCount);syncCustomSelects()}
 function showTime(value){if(settings.clock24)return value;let [h,m]=value.split(':').map(Number),suffix=h>=12?'PM':'AM';return (h%12||12)+':'+String(m).padStart(2,'0')+' '+suffix}
 function dateFor(i){let d=new Date();d.setDate(d.getDate()+i-((d.getDay()+6)%7));return d}
 function fmtDate(d){return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
@@ -532,8 +601,9 @@ function renderEditor(){
     groupFields+='<div class="editor-group"><div class="editor-group-title">'+group+' подгруппа</div><div class="editor-fields"><div class="editor-field"><label>Предмет</label><input data-field="group'+group+'Name" value="'+escapeEditorValue(g.name)+'" maxlength="70"></div><div class="editor-field"><label>Кабинет</label><input data-field="group'+group+'Room" value="'+escapeEditorValue(g.room||'')+'" maxlength="12"></div></div></div>';
    });
   }
-  return '<article class="editor-lesson-card" data-index="'+index+'"><div class="editor-lesson-head"><span class="editor-lesson-number">Урок '+(index+1)+'</span><div class="editor-actions"><button class="editor-action" data-editor-action="up" data-index="'+index+'" aria-label="Переместить вверх">↑</button><button class="editor-action" data-editor-action="down" data-index="'+index+'" aria-label="Переместить вниз">↓</button><button class="editor-action danger" data-editor-action="remove" data-index="'+index+'">Удалить</button></div></div>'+commonFields+groupFields+'<div class="editor-fields" style="margin-top:10px"><div class="editor-field"><label>Начало</label><input type="time" data-field="start" value="'+escapeEditorValue(lesson.start)+'"></div><div class="editor-field"><label>Окончание</label><input type="time" data-field="end" value="'+escapeEditorValue(lesson.end)+'"></div></div></article>';
+  return '<article class="editor-lesson-card" data-index="'+index+'"><div class="editor-lesson-head"><span class="editor-lesson-number">Урок '+(index+1)+'</span><div class="editor-actions"><button class="editor-action" data-editor-action="up" data-index="'+index+'" aria-label="Переместить вверх">↑</button><button class="editor-action" data-editor-action="down" data-index="'+index+'" aria-label="Переместить вниз">↓</button><button class="editor-action danger" data-editor-action="remove" data-index="'+index+'">Удалить</button></div></div>'+commonFields+groupFields+'<div class="editor-fields" style="margin-top:10px"><div class="editor-field"><label>Начало</label>'+timePickerControl('start',lesson.start)+'</div><div class="editor-field"><label>Окончание</label>'+timePickerControl('end',lesson.end)+'</div></div></article>';
  }).join('');
+ syncCustomSelects();
 }
 function collectEditorDay(){
  const currentProfile=getEditorProfile();
@@ -856,7 +926,7 @@ $('scheduleFileInput').onchange=()=>{
 $('refreshWidget').onclick=()=>{try{if(window.ScheduleAndroid){ScheduleAndroid.refreshWidget();toast('Виджет обновлён')}else toast('Настройка сохранена')}catch(e){toast('Настройка сохранена')}};
 $('repoButton').onclick=()=>{try{if(window.ScheduleAndroid)ScheduleAndroid.openRepository();else location.href='https://github.com/Santozze/RaspisanieAndroid'}catch(e){}};
 window.onerror=function(message,source,line){$('heroSubject').textContent='Ошибка загрузки расписания';$('heroRoom').textContent='Обнови приложение';$('heroMeta').textContent=String(message)+' · строка '+line;$('countdown').textContent='';return true};
-if(selectedCustomTheme())setCustomColorInputs(selectedCustomTheme().colors);renderCustomThemeList();updateDatePickerButtons();applySettings();
+if(selectedCustomTheme())setCustomColorInputs(selectedCustomTheme().colors);renderCustomThemeList();enhanceSelects();updateDatePickerButtons();applySettings();
 updateProfileIdentity();
 try{if(window.ScheduleAndroid){ScheduleAndroid.setTheme(settings.theme==='custom'?'ios':settings.theme);ScheduleAndroid.setCustomTheme(settings.theme==='custom'&&selectedCustomTheme()?JSON.stringify(selectedCustomTheme().colors):'');ScheduleAndroid.setGroup(settings.group)}}catch(e){}
 renderSchedule();
