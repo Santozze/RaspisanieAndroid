@@ -138,7 +138,20 @@ class ScheduleWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_subject, current?.name ?: "Уроков больше нет")
                 views.setTextViewText(R.id.widget_room, current?.room?.let { "каб. $it" } ?: "")
                 views.setViewVisibility(R.id.widget_room, if (current?.room == null) View.GONE else View.VISIBLE)
-                views.setTextViewText(R.id.widget_dayline, current?.let { (if (active) "До конца " else "До урока ") + countdown + " · $dayName ${it.start}" } ?: "Можно отдыхать")
+                views.setTextViewText(
+                    R.id.widget_dayline,
+                    current?.let { (if (active) "До конца урока" else "До урока") + " · $dayName " + (if (active) it.end else it.start) } ?: "Можно отдыхать"
+                )
+                val countdownId = context.resources.getIdentifier("widget_countdown", "id", context.packageName)
+                if (countdownId != 0) {
+                    if (target != null && secondsLeft > 0L) {
+                        views.setViewVisibility(countdownId, View.VISIBLE)
+                        views.setChronometer(countdownId, SystemClock.elapsedRealtime() + secondsLeft * 1000L, "%s", true)
+                        views.setChronometerCountDown(countdownId, true)
+                    } else {
+                        views.setViewVisibility(countdownId, View.GONE)
+                    }
+                }
                 views.setTextViewText(R.id.widget_group, "${schedule.profileName} · группа $group")
                 val laterTitleId = context.resources.getIdentifier("widget_later_title", "id", context.packageName)
                 if (laterTitleId != 0) views.setTextViewText(laterTitleId, "ПОТОМ")
@@ -186,6 +199,7 @@ class ScheduleWidget : AppWidgetProvider() {
                 )
                 views.setOnClickPendingIntent(R.id.widget_root, pending)
                 manager.updateAppWidget(id, views)
+                scheduleRefreshAt(context, id, nextBoundarySeconds)
             }
         }
     }
