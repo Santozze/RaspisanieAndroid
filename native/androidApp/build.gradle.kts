@@ -10,11 +10,10 @@ android {
 
     defaultConfig {
         applicationId = "ru.sanya.raspisanie"
-        versionName = "3.0.0-preview"
         minSdk = 26
         targetSdk = 36
         versionCode = 30000
-        versionName = "3.0.0-dev"
+        versionName = "3.0.0-preview"
     }
 
     compileOptions {
@@ -24,6 +23,16 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+        }
+        release {
+            // Final 3.0 release will use the production application ID and release signing key.
+        }
     }
 
     buildFeatures {
