@@ -33,7 +33,7 @@ jobs:
       - name: Validate timetable JSON and WebView JavaScript
         run: |
           python3 - <<'PY'
-          import json, pathlib, re
+          import json, pathlib, re, datetime
           data = json.loads(pathlib.Path("app/src/main/assets/schedule.json").read_text(encoding="utf-8"))
           assert data.get("schemaVersion") == 1, "Unsupported schedule schema"
           profiles = data.get("profiles") or []
@@ -44,6 +44,17 @@ jobs:
           for profile in profiles:
               weeks = profile.get("weeks") or {}
               assert isinstance(weeks.get("A"), dict), f"{profile.get('name')}: week A is missing"
+              mode = profile.get("weekMode", "same")
+              assert mode in ("same", "alternate"), f"{profile.get('name')}: invalid week mode"
+              if mode == "alternate":
+                  assert isinstance(weeks.get("B"), dict), f"{profile.get('name')}: week B is required"
+                  datetime.date.fromisoformat(profile.get("anchorDate", ""))
+              seen_exceptions = set()
+              for exception in profile.get("exceptions", []):
+                  day = datetime.date.fromisoformat(exception["date"])
+                  assert day.isoformat() not in seen_exceptions, f"{profile.get('name')}: duplicate exception date {day}"
+                  seen_exceptions.add(day.isoformat())
+                  assert exception.get("type") in ("no-school", "override"), f"{profile.get('name')}: unknown exception type"
               for week_name in ("A", "B"):
                   week = weeks.get(week_name)
                   if week is None:
