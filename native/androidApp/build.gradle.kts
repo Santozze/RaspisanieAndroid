@@ -10,6 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "ru.sanya.raspisanie"
+        versionName = "3.0.0-preview"
         minSdk = 26
         targetSdk = 36
         versionCode = 30000
