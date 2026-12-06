@@ -1,0 +1,42 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="8dp"
+    android:background="@drawable/widget_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:padding="12dp"
+        android:background="@drawable/widget_current_background">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextView android:id="@+id/widget_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="ДАЛЕЕ" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="10sp"
+                android:background="@drawable/widget_status_background" android:paddingHorizontal="8dp" android:paddingVertical="4dp"/>
+            <TextView android:id="@+id/widget_number" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="7dp" android:text="1 урок" android:textColor="#D0C7D0" android:textSize="10sp" android:textStyle="bold"/>
+        </LinearLayout>
+        <TextView android:id="@+id/widget_subject" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="Обществознание" android:textColor="#FFFFFF" android:textStyle="bold"
+            android:textSize="16sp" android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/widget_room" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="каб. 212" android:textColor="#FFB1CC" android:textStyle="bold" android:textSize="11sp"
+            android:background="@drawable/widget_tag_background" android:paddingHorizontal="8dp" android:paddingVertical="4dp"/>
+        <TextView android:id="@+id/widget_dayline" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="До урока 00:25:00" android:textColor="#D0C7D0" android:textSize="10sp"
+            android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/widget_group" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:text="8Д · группа 2" android:textColor="#AFA3AF" android:textSize="9sp"
+            android:maxLines="1" android:ellipsize="end"/>
+    </LinearLayout>
+</LinearLayout>
