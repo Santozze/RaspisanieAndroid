@@ -92,8 +92,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
  <section class="settings-card">
   <h3 class="settings-title">Выходные и праздники</h3>
   <p class="settings-caption">Для выбранного профиля можно отметить даты без занятий. Главный экран и виджет пропустят эти дни.</p>
-  <div class="editor-fields"><div class="editor-field"><label>Дата</label><input type="date" id="editorExceptionDate"></div><div class="editor-field"><label>Причина</label><input id="editorExceptionNote" maxlength="50" placeholder="Например, праздник"></div></div>
-  <button class="primary-button" id="addNoSchoolException">Добавить день без занятий</button>
+  <div class="editor-fields"><div class="editor-field"><label>Дата</label><input type="date" id="editorExceptionDate"></div><div class="editor-field"><label>Причина / название</label><input id="editorExceptionNote" maxlength="50" placeholder="Например, праздник или замена"></div></div>
+  <div class="setting-row"><div class="setting-copy"><div class="setting-label">Тип исключения</div><div class="setting-help">Выходной или особое расписание на дату</div></div><select class="setting-select" id="editorExceptionType"><option value="no-school">Занятий нет</option><option value="override">Особое расписание</option></select></div>
+  <button class="primary-button" id="addNoSchoolException">Добавить дату</button>
   <div id="editorExceptions"></div>
  </section>
  <section class="settings-card"><h3 class="settings-title">Проверка расписания</h3><p class="settings-caption">Перед сохранением проверяются названия уроков, формат времени, порядок звонков и пересечения.</p></section>
@@ -243,6 +244,11 @@ function escapeEditorValue(value){
 function editorDayLessons(){
  const profile=getEditorProfile();
  if(!profile)return [];
+ if(editorExceptionDateMode){
+  const special=(profile.exceptions||[]).find(item=>item.date===editorExceptionDateMode&&item.type==='override');
+  if(special){if(!Array.isArray(special.lessons))special.lessons=[];return special.lessons}
+  editorExceptionDateMode=null;
+ }
  if(!profile.weeks)profile.weeks={A:{}};
  if(!profile.weeks.A)profile.weeks.A={};
  if(editorWeekKey==='B'&&!profile.weeks.B)profile.weeks.B=cloneSchedule(profile.weeks.A);
@@ -258,9 +264,10 @@ function editorExceptions(){
 }
 function renderEditorExceptions(){
  const list=editorExceptions();
- $('editorExceptions').innerHTML=list.length?list.map((item,index)=>
-  '<div class="setting-row"><div class="setting-copy"><div class="setting-label">'+escapeEditorValue(item.date)+' · '+escapeEditorValue(item.note||'День без занятий')+'</div><div class="setting-help">Школьных занятий в этот день нет</div></div><button class="editor-action danger" data-exception-remove="'+index+'">Удалить</button></div>'
- ).join(''):'<div class="editor-empty">Особых дат пока нет.</div>';
+ $('editorExceptions').innerHTML=list.length?list.map((item,index)=>{
+  const isOverride=item.type==='override';
+  return '<div class="setting-row"><div class="setting-copy"><div class="setting-label">'+escapeEditorValue(item.date)+' · '+escapeEditorValue(item.note||(isOverride?'Особое расписание':'День без занятий'))+'</div><div class="setting-help">'+(isOverride?'Особое расписание':'Школьных занятий нет')+'</div></div>'+(isOverride?'<button class="editor-action" data-exception-edit="'+escapeEditorValue(item.date)+'">Изменить</button>':'')+'<button class="editor-action danger" data-exception-remove="'+index+'">Удалить</button></div>';
+ }).join(''):'<div class="editor-empty">Особых дат пока нет.</div>';
 }
 function renderEditor(){
  if(!editorDraft)editorDraft=cloneSchedule(scheduleStore);
