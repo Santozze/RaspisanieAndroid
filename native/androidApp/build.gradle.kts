@@ -6,11 +6,7 @@ plugins {
 
 android {
     namespace = "ru.sanya.raspisanie"
-    compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ru.sanya.raspisanie"
