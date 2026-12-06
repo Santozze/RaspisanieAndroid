@@ -24,6 +24,15 @@ class ScheduleWidget : AppWidgetProvider() {
         updateWidgets(context, manager, ids)
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        updateWidgets(context, manager, intArrayOf(appWidgetId))
+    }
+
     companion object {
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -78,10 +87,19 @@ class ScheduleWidget : AppWidgetProvider() {
             }
             val dayName = nextDate.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale("ru"))
                 .replaceFirstChar { it.uppercase(Locale("ru")) }
-            val upcoming = if (isDoneForToday) lessons.take(widgetLessonCount) else lessons.drop(nextIndex + 1).take(widgetLessonCount)
-
             ids.forEach { id ->
-                val views = RemoteViews(context.packageName, R.layout.widget_schedule)
+                val options = manager.getAppWidgetOptions(id)
+                val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+                val (layoutId, rowCapacity) = when {
+                    minWidth < 220 || minHeight < 90 -> R.layout.widget_schedule_small to 0
+                    minWidth < 340 || minHeight < 165 -> R.layout.widget_schedule_medium to 3
+                    else -> R.layout.widget_schedule to 7
+                }
+                val views = RemoteViews(context.packageName, layoutId)
+                val visibleLessonCount = minOf(widgetLessonCount, rowCapacity)
+                val upcoming = if (isDoneForToday) lessons.take(visibleLessonCount)
+                    else lessons.drop(nextIndex + 1).take(visibleLessonCount)
                 views.setTextViewText(R.id.widget_status, status)
                 views.setTextViewText(R.id.widget_number, if (isDoneForToday) "На сегодня" else current?.let { "${it.number} урок" } ?: "На сегодня")
                 views.setTextViewText(R.id.widget_subject, current?.name ?: "Уроков больше нет")
@@ -89,9 +107,10 @@ class ScheduleWidget : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_room, if (current?.room == null) View.GONE else View.VISIBLE)
                 views.setTextViewText(R.id.widget_dayline, current?.let { (if (active) "До конца " else "До урока ") + countdown + " · $dayName ${it.start}" } ?: "Можно отдыхать")
                 views.setTextViewText(R.id.widget_group, "${schedule.profileName} · группа $group")
-                views.setTextViewText(R.id.widget_later_title, "ПОТОМ")
+                val laterTitleId = context.resources.getIdentifier("widget_later_title", "id", context.packageName)
+                if (laterTitleId != 0) views.setTextViewText(laterTitleId, "ПОТОМ")
 
-                val rowIds = (1..7).mapNotNull { index ->
+                val rowIds = (1..rowCapacity).mapNotNull { index ->
                     val timeId = context.resources.getIdentifier("widget_next${index}_time", "id", context.packageName)
                     val nameId = context.resources.getIdentifier("widget_next${index}_name", "id", context.packageName)
                     val roomId = context.resources.getIdentifier("widget_next${index}_room", "id", context.packageName)
@@ -119,7 +138,7 @@ class ScheduleWidget : AppWidgetProvider() {
                 views.setTextColor(R.id.widget_status, accent)
                 views.setTextColor(R.id.widget_subject, Color.WHITE)
                 views.setTextColor(R.id.widget_room, accent)
-                views.setTextColor(R.id.widget_later_title, accent)
+                if (laterTitleId != 0) views.setTextColor(laterTitleId, accent)
                 (1..7).mapNotNull { i ->
                     context.resources.getIdentifier("widget_next${i}_time", "id", context.packageName).takeIf { it != 0 }
                 }.forEach { views.setTextColor(it, accent) }
