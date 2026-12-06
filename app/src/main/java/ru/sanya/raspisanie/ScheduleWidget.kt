@@ -216,7 +216,8 @@ object ScheduleData {
             var activeFound = false
             val activeId = root.optString("activeProfileId", "")
             for (p in 0 until profiles.length()) {
-                val profile = profiles.optJSONObject(p) ?: run {
+                val profile = profiles.optJSONObject(p)
+                if (profile == null) {
                     errors += "Профиль №${p + 1} имеет неверный формат."
                     continue
                 }
