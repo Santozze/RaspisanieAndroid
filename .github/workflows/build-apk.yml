@@ -134,25 +134,25 @@ jobs:
       - name: Select APK
         run: |
           if [ -f app/build/outputs/apk/release/app-release.apk ]; then
-            cp app/build/outputs/apk/release/app-release.apk Raspisanie-2.1.apk
+            cp app/build/outputs/apk/release/app-release.apk Raspisanie-2.2.apk
           else
-            cp app/build/outputs/apk/debug/app-debug.apk Raspisanie-2.1-debug.apk
+            cp app/build/outputs/apk/debug/app-debug.apk Raspisanie-2.2-debug.apk
           fi
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: raspisanie-2.1-apk
-          path: Raspisanie-2.1*.apk
+          name: raspisanie-2.2-apk
+          path: Raspisanie-2.2*.apk
       - name: Publish APK to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: v2.1.0
+          RELEASE_TAG: v2.2.0
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" Raspisanie-2.1*.apk --clobber
+            gh release upload "$RELEASE_TAG" Raspisanie-2.2*.apk --clobber
           else
-            gh release create "$RELEASE_TAG" Raspisanie-2.1*.apk \
-              --title "Расписание 2.1.0" \
+            gh release create "$RELEASE_TAG" Raspisanie-2.2*.apk \
+              --title "Расписание 2.2.0" \
               --notes-file CHANGELOG.md \
               --latest
           fi
